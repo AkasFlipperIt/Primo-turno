@@ -227,6 +227,9 @@ dialog #avviso{position:fixed;top:auto;bottom:24px;z-index:5}
 @media(prefers-reduced-motion:reduce){#bimbi .male{animation:none}}
 #bimbi .casella b{font-size:15px;line-height:1.15}
 @media(max-width:350px){#bimbi .casella b{font-size:13px}#bimbi .casella .opz{overflow-wrap:anywhere}}
+#bimbi .parola{display:inline;min-height:0;padding:1px 6px;margin:0 1px;border-radius:9px;background:#ffd85c;color:#0e3b49;font:inherit;box-shadow:0 2px 0 #d9a400;white-space:nowrap}#bimbi .parola.parla{background:#ffb300;outline:4px solid #ff8a00}
+#bimbi .modi{display:grid;gap:12px}#bimbi .modi button{display:flex;align-items:center;gap:16px;padding:14px 16px;text-align:left;min-height:96px}#bimbi .modi svg{width:60px;height:60px;flex:none;color:#1f7a8c}#bimbi .modi span{display:grid;gap:4px}#bimbi .modi b{font-size:22px}#bimbi .modi small{font:700 16px/1.3 "Nunito Sans",sans-serif;color:#3d6270}#bimbi .modi .si{outline:5px solid #2e9e5b}
+#bimbi .bolla{position:sticky;bottom:10px;z-index:3;background:#0e3b49;color:#fff;border-radius:22px;padding:16px;display:grid;gap:12px;box-shadow:0 8px 24px rgba(14,59,73,.35)}#bimbi .bolla b{color:#ffd85c;font-size:22px}#bimbi .fondo button svg{width:26px;height:26px;flex:none}
 </style>
 </head>
 <body>
@@ -3489,7 +3492,7 @@ const AIUTO = {
     'Schermata d’avvio e salvataggi': {
       continua: ['Continua partita', 'Mostra l’ultima partita, che il gioco salva da solo a ogni azione, e i tre slot.', 'Se carichi uno slot, puoi prima salvare la partita in corso.'],
       nuovoGioco: ['Nuovo gioco', 'Scegli reparto, nome, durata e assistente.', 'Se hai una partita in corso che non è in uno slot, ti viene proposto di salvarla.'],
-      bimbi: ['Versione bambini', 'Apre un gioco a parte per i più piccoli: 90 casi facili, 10 per reparto, con parole semplici, minigiochi senza sangue e lettura ad alta voce. Si raccolgono stelle e non si perde mai.', 'Le stelle si salvano da sole. Le tue partite non cambiano.'],
+      bimbi: ['Versione bambini', 'Apre un gioco a parte per i più piccoli: 90 casi facili, 10 per reparto, con parole semplici, minigiochi senza sangue e una voce a scelta: legge tutto, solo le parole nuove, o niente. Si raccolgono stelle e non si perde mai.', 'Le stelle si salvano da sole. Le tue partite non cambiano.'],
       caricaSlot: ['Carica', 'Riprende la partita dal punto in cui l’hai salvata in quello slot.', 'Lo slot resta com’è finché non lo sovrascrivi.'],
       eliminaSlot: ['Elimina', 'Svuota lo slot.', 'Ti viene chiesta conferma. Non si può annullare.'],
       salvaSlot: ['Salva qui o Sovrascrivi', 'Scrive la partita nello slot scelto.', 'I salvataggi restano in questo browser, su questo dispositivo.'],
@@ -3796,6 +3799,90 @@ dente|7f|È caduto un dente e c’è un po’ di sangue!|lucina|Vuoi guardare in
   }
   return { STRUMENTI, REP, CASI };
 })();
+// Parole nuove: si illuminano nella lettura parziale. forme:spiegazione
+BIMBI.PAROLE = {}; `alluce:è il dito più grosso del piede
+anestesista:è il dottore che fa dormire chi si opera, così non sente male
+appendice:è un tubicino piccolo attaccato all’intestino
+appendicite:è quando l’appendice si gonfia e fa male
+battito battiti:è il tum tum del cuore
+bernoccolo:è il gonfiore che viene quando sbatti la testa
+cesareo:è un’operazione per far nascere un bambino dalla pancia
+cerotto:è la striscia che copre una piccola ferita
+cervello:sta nella testa e serve per pensare, muoversi e ricordare
+crampo crampi:è un muscolo che si stringe forte e non si lascia andare
+coscia:è la parte della gamba sopra il ginocchio
+caviglia caviglie:unisce il piede alla gamba
+crosticina:è il coperchio duro che cresce sopra un graffio
+detective:è una persona che cerca gli indizi
+diabete:è quando nel sangue resta troppo zucchero
+digerire:vuol dire trasformare il cibo in energia
+donatore:è una persona che regala un po’ del suo sangue
+emozionata:è quando il cuore batte forte per qualcosa di importante
+energia:è la forza per correre e giocare
+epilessia:è quando il cervello ogni tanto manda troppi segnali insieme
+equilibrio:serve per stare in piedi senza cadere
+ernia:è quando l’intestino spinge attraverso un buchino del muscolo
+fascia:è una striscia di stoffa che tiene fermo e protegge
+fegato:sta nella pancia e pulisce il sangue
+femore:è l’osso della coscia, il più lungo del corpo
+ferita:è un punto dove la pelle si è aperta
+formicolio:è quando un piede o una mano pizzica come se ci fossero formiche
+fruscio:è un rumore leggero, come le foglie
+gemelli:sono due bambini nati dalla stessa pancia nello stesso giorno
+germi:sono esseri piccolissimi che possono farci ammalare
+gesso:è una fascia dura che tiene fermo l’osso rotto
+gomito:è il punto dove si piega il braccio
+ictus:è quando a un pezzo di cervello non arriva il sangue
+infarto:è quando a un pezzo di cuore non arriva il sangue
+infiammato irritato:vuol dire rosso, gonfio e dolente
+influenza:è una malattia con febbre, tosse e dolori
+ingoiato ingoiata:vuol dire mandato giù nella pancia
+innocuo:vuol dire che non fa male
+insulina:aiuta il corpo a usare lo zucchero
+intestino:è un tubo lunghissimo nella pancia, dove passa il cibo
+livido:è la macchia blu che viene dopo una botta
+manubrio:è la parte che si tiene con le mani per girare
+massaggio massaggialo:è quando le mani premono piano sui muscoli
+medicina medicine:aiuta il corpo a guarire
+memoria:serve per ricordare le cose
+microscopi:sono strumenti che fanno vedere le cose piccolissime
+milza:sta nella pancia, a sinistra, e aiuta il sangue
+minuscoli:vuol dire piccolissimi
+muscolo muscoli:serve per muoversi, come quando pieghi un braccio
+nausea:è quando ti viene da vomitare
+neonato neonati:è un bambino appena nato
+nervo nervi:è un filo che porta i messaggi del cervello
+organo:è una parte del corpo che fa un lavoro, come il cuore
+ossicino:è un osso piccolo
+ossigeno:è la parte dell’aria che ci serve per vivere
+pacemaker:è una macchinetta che aiuta il cuore a battere a tempo
+paziente pazienti:è una persona curata dal dottore
+pidocchi:sono insetti piccolissimi che vivono tra i capelli
+pinzetta:serve per prendere le cose piccole
+polline:è la polverina dei fiori
+polmone polmoni:è come un palloncino nel petto che si riempie d’aria
+polpaccio:è il muscolo dietro la gamba, sotto il ginocchio
+polso:unisce la mano al braccio
+pressione:è la forza con cui il sangue spinge nei suoi tubicini
+pungiglione:è l’ago dell’ape
+raffreddore:è quando il naso cola e fai etciù
+retina:è una piccola rete
+riflesso:è un movimento che parte da solo
+ritmo:è un battere sempre uguale, come un tamburo
+sagoma:è il disegno del bordo di una cosa
+scottatura:è quando qualcosa di caldo brucia la pelle
+sciroppo:è una medicina dolce da bere
+stomaco:è il sacchetto nella pancia dove arriva il cibo
+svenimento:è quando per un momento ti addormenti e cadi
+temperatura:dice quanto è caldo il corpo
+tisana:è una bevanda calda fatta con le erbe
+vaccino:insegna al corpo a difendersi da una malattia
+varicella:è una malattia con tanti puntini che prudono
+virus:è un germe piccolissimo
+stetoscopio:serve per ascoltare il cuore e i polmoni
+termometro:serve per misurare la febbre
+asma:è quando i tubicini dell’aria si stringono e respirare è difficile
+osso ossa:è la parte dura dentro il corpo che ci tiene in piedi`.split('\n').forEach(r => { const i = r.indexOf(':'); r.slice(0, i).split(' ').forEach(w => { BIMBI.PAROLE[w] = r.slice(i + 1); }); });
 if (typeof module !== 'undefined') module.exports = BIMBI;
 </script>
 <script>
@@ -4028,8 +4115,8 @@ if (typeof module !== 'undefined') module.exports = FIGURE;
 // Versione bambini: una partita a parte, senza turni e senza sconfitte. Usa i casi di bimbi-casi.js.
 // Ha il suo salvataggio (primo-turno-bimbi) e non tocca le partite dei grandi.
 const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
-  const { STRUMENTI, REP, CASI } = BIMBI, CB = 'primo-turno-bimbi';
-  let D = { f: 0, voce: 1, s: {} }; try { D = { ...D, ...JSON.parse(localStorage.getItem(CB) || '{}') }; } catch { } if (!D.s || typeof D.s !== 'object') D.s = {}; if (!D.figure) { D.figure = 1; D.voce = 1; } // con le figure la voce parte accesa
+  const { STRUMENTI, REP, CASI, PAROLE } = BIMBI, CB = 'primo-turno-bimbi';
+  let D = { f: 0, modo: '', s: {} }; try { D = { ...D, ...JSON.parse(localStorage.getItem(CB) || '{}') }; } catch { } if (!D.s || typeof D.s !== 'object') D.s = {}; if (!['tutto', 'parole', 'no'].includes(D.modo)) D.modo = ''; // vuoto: si chiede la prima volta
   const salva = () => { try { localStorage.setItem(CB, JSON.stringify(D)); } catch { } };
   const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), a = (n, t, cl = '', x = '') => `<button type="button" data-b="${n}" class="${cl}"${x}>${t}</button>`;
   const NOMI = { m: ['Leo', 'Pietro', 'Omar', 'Tommaso', 'Luca', 'Samuele', 'Nino', 'Diego'], f: ['Gaia', 'Emma', 'Amina', 'Sofia', 'Marta', 'Bianca', 'Zoe', 'Rosa'] };
@@ -4078,29 +4165,40 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   const voceIt = t => { const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ').replace(/[()]/g, '')); u.lang = 'it-IT'; u.rate = .92; const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('it')); if (v) u.voice = v; return u; };
   function leggi(t) { try { zitto(); casa.querySelectorAll('.parla').forEach(b => b.classList.remove('parla')); speechSynthesis.speak(voceIt(t)); } catch { } }
   const ALTO = '<path d="M6 18v12h8l11 9V9L14 18z" fill="currentColor"/><path d="M32 16q6 8 0 16M38 10q10 14 0 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>';
+  // Tre modi: tutto = legge ogni cosa, parole = solo le parole nuove, no = senza lettura
+  const LETTURA = { tutto: ['Leggi tutto', 'Il gioco legge ogni cosa. Per chi non sa ancora leggere.', '<path d="M4 18v12h8l10 9V9L12 18z" fill="currentColor"/><path d="M29 16q6 8 0 16M36 9q11 15 0 30" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'], parole: ['Parole nuove', 'Legge solo le parole illuminate: toccale e te le spiega. Per chi sta imparando.', '<rect x="3" y="12" width="42" height="24" rx="7" fill="#ffc629"/><path d="M10 30l5-13 5 13M12 26h6M26 17v13h4a3.500 3.500 0 0 0 0-7h-4 3a3 3 0 0 0 0-6zM42 20a5 6 0 1 0 0 7" fill="none" stroke="#0e3b49" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>'], no: ['Leggo io', 'Nessuna voce. Per chi sa già leggere.', '<path d="M24 13q-8-6-20-4v28q12-2 20 4 8-6 20-4V9q-12-2-20 4zM24 13v28" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>'] };
+  const modo = () => haVoce ? D.modo || 'tutto' : 'no', nuove = [];
+  // mette in evidenza le parole nuove di una pagina, una volta sola ciascuna
+  const ev = t => modo() !== 'parole' ? t : t.replace(/[A-Za-zÀ-ÿ]+/g, w => { const k = w.toLowerCase(); if (!PAROLE[k] || nuove.some(n => PAROLE[n] === PAROLE[k])) return w; nuove.push(k); return a('parola', w, 'parola', ` data-w="${k}"`); });
+  function leggiParole(L) { zitto(); L.forEach(k => { const b = casa.querySelector(`.parola[data-w="${k}"]`); parla(k, b); }); }
+  function parla(t, b) { try { const u = voceIt(t); if (b) { u.onstart = () => b.classList.add('parla'); u.onend = u.onerror = () => b.classList.remove('parla'); } speechSynthesis.speak(u); } catch { } }
   // le risposte si leggono una alla volta, e la figura letta si illumina
-  function leggiOpz() { if (!haVoce) return; [...casa.querySelectorAll('.opz')].forEach((b, i) => { try { const u = voceIt(opzNome(i)); u.onstart = () => b.classList.add('parla'); u.onend = u.onerror = () => b.classList.remove('parla'); speechSynthesis.speak(u); } catch { } }); }
+  function leggiOpz() { [...casa.querySelectorAll('.opz')].forEach((b, i) => parla(opzNome(i), b)); }
   const opzNome = i => passo === 1 ? STRUMENTI[opz[i]][0] : opz[i];
-  const carta = (n, dis, t, i) => `<div class="casella">${a(n, dis + `<b>${t}</b>`, 'opz', ` data-i="${i}"`)}${haVoce ? a('dimmi', S(ALTO), 'dimmi', ` data-i="${i}" aria-label="Leggi: ${t}"`) : ''}</div>`;
+  const carta = (n, dis, t, i) => `<div class="casella">${a(n, dis + `<b>${t}</b>`, 'opz', ` data-i="${i}"`)}${modo() !== 'no' ? a('dimmi', S(ALTO), 'dimmi', ` data-i="${i}" aria-label="Leggi: ${t}"`) : ''}</div>`;
   const haVoce = 'speechSynthesis' in window;
 
   // ---------- schermate ----------
   const quante = r => CASI.filter(x => x.rep === r && D.s[x.id]).length, dott = () => `<svg viewBox="4 6 56 58" aria-hidden="true">${volto({ asp: 6, f: D.f, c: '#fff', sotto: '#1f7a8c' })}</svg>`;
-  const alto = (tit, sotto, ind, legge = 1) => `<header>${a(ind, S('<path d="M30 10L15 24l15 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'), 'tondo', ' aria-label="Indietro"')}<div><h1>${tit}</h1>${sotto ? `<p>${sotto}</p>` : ''}</div>${haVoce && legge ? a('leggi', S('<path d="M8 19h8l10-9v28l-10-9H8z" fill="currentColor"/><path d="M32 17q6 7 0 14M37 11q11 13 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'), 'tondo', ' aria-label="Leggi ad alta voce"') : ''}${a('come', '?', 'tondo q', ' aria-label="Come si gioca"')}</header>`;
-  function mostra(h, t = '', su = 1) { gioco?.ferma(); gioco = null; casa.innerHTML = h; detto = t; if (su) casa.scrollTop = 0; if (D.voce && t) leggiTutto(); }
+  const alto = (tit, sotto, ind, legge = 1) => `<header>${a(ind, S('<path d="M30 10L15 24l15 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'), 'tondo', ' aria-label="Indietro"')}<div><h1>${tit}</h1>${sotto ? `<p>${sotto}</p>` : ''}</div>${modo() !== 'no' && legge ? a('leggi', S('<path d="M8 19h8l10-9v28l-10-9H8z" fill="currentColor"/><path d="M32 17q6 7 0 14M37 11q11 13 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'), 'tondo', ' aria-label="Leggi ad alta voce"') : ''}${a('come', '?', 'tondo q', ' aria-label="Come si gioca"')}</header>`;
+  function mostra(h, t = '', su = 1) { gioco?.ferma(); gioco = null; casa.innerHTML = h; detto = t; if (su) casa.scrollTop = 0; zitto(); const L = nuove.splice(0); if (modo() === 'tutto' && t) leggiTutto(); else if (L.length) leggiParole(L); }
   const leggiTutto = () => { leggi(detto); if (schermo === 'caso' && (passo === 1 || passo === 2)) leggiOpz(); };
   function reparti() {
     schermo = 'casa'; c = null; const n = Object.keys(D.s).length;
-    mostra(alto('Piccoli dottori', 'Chi vuoi aiutare oggi?', 'esci') + `<div class="io">${dott()}<div><b>${n ? `Hai aiutato ${n} ${n === 1 ? 'paziente' : 'pazienti'} su ${CASI.length}` : 'Ciao! Scegli un reparto'}</b><div class="barra"><i style="width:${n / CASI.length * 100}%"></i></div><div class="due">${a('sono', 'Dottore', D.f ? '' : 'si', ` data-f="0" aria-pressed="${!D.f}"`)}${a('sono', 'Dottoressa', D.f ? 'si' : '', ` data-f="1" aria-pressed="${!!D.f}"`)}</div></div></div><div class="griglia">${Object.entries(REP).map(([k, r]) => a('rep', `${S(RI[k])}<b>${r[0]}</b><small>${quante(k) === 10 ? 'Tutti guariti!' : quante(k) + ' su 10'}</small>`, 'rep', ` data-k="${k}" style="--c:${r[2]}"`)).join('')}</div><div class="fondo">${a('album', stella(1) + 'Le mie stelle')}${haVoce ? a('voce', 'Lettura automatica: ' + (D.voce ? 'sì' : 'no'), D.voce ? 'si' : '', ` aria-pressed="${!!D.voce}"`) : ''}</div>`, 'Chi vuoi aiutare oggi? Scegli un reparto.');
+    mostra(alto('Piccoli dottori', 'Chi vuoi aiutare oggi?', 'esci') + `<div class="io">${dott()}<div><b>${n ? `Hai aiutato ${n} ${n === 1 ? 'paziente' : 'pazienti'} su ${CASI.length}` : 'Ciao! Scegli un reparto'}</b><div class="barra"><i style="width:${n / CASI.length * 100}%"></i></div><div class="due">${a('sono', 'Dottore', D.f ? '' : 'si', ` data-f="0" aria-pressed="${!D.f}"`)}${a('sono', 'Dottoressa', D.f ? 'si' : '', ` data-f="1" aria-pressed="${!!D.f}"`)}</div></div></div><div class="griglia">${Object.entries(REP).map(([k, r]) => a('rep', `${S(RI[k])}<b>${r[0]}</b><small>${quante(k) === 10 ? 'Tutti guariti!' : quante(k) + ' su 10'}</small>`, 'rep', ` data-k="${k}" style="--c:${r[2]}"`)).join('')}</div><div class="fondo">${a('album', stella(1) + 'Le mie stelle')}${haVoce ? a('lettura', S(LETTURA[modo()][2]) + 'Voce: ' + LETTURA[modo()][0].toLowerCase()) : ''}</div>`, 'Chi vuoi aiutare oggi? Scegli un reparto.');
+  }
+  function lettura() {
+    lettura.da = schermo; schermo = 'lettura';
+    mostra(alto('Come vuoi giocare?', 'Scegli la voce', lettura.da === 'come' ? 'come' : 'casa', 0) + `<div class="modi">${Object.entries(LETTURA).map(([k, r]) => a('modo', S(r[2]) + `<span><b>${r[0]}</b><small>${r[1]}</small></span>`, k === D.modo ? 'si' : '', ` data-m="${k}" aria-pressed="${k === D.modo}"`)).join('')}</div><p class="info">Puoi cambiare quando vuoi.</p>`, 'Come vuoi giocare? ' + Object.values(LETTURA).map(r => r[0] + '. ' + r[1]).join(' '));
   }
   function album() {
     schermo = 'album'; const tot = Object.values(D.s).reduce((x, y) => x + y, 0);
     mostra(alto('Le mie stelle', `${tot} stelle su ${CASI.length * 3}`, 'casa', 0) + `<div class="album">${Object.entries(REP).map(([k, r]) => `<section style="--c:${r[2]}"><h2>${S(RI[k])}${r[0]}</h2><div>${CASI.filter(x => x.rep === k).map(x => D.s[x.id] ? a('rifai', FIGURE.disegno(x.nome, x.s === 'f') + `<span>${x.nome}</span><i>${[1, 2, 3].map(i => stella(i <= D.s[x.id])).join('')}</i>`, 'fig', ` data-id="${x.id}"`) : '<span class="fig vuota">?</span>').join('')}</div></section>`).join('')}</div>`);
   }
   function come() {
-    schermo === 'come' || (come.da = schermo); schermo = 'come';
-    const V = [['1', 'Scegli un reparto e ascolta il paziente.'], ['2', 'Scegli lo strumento giusto per visitarlo.'], ['3', 'Guarda che cosa hai scoperto e indovina che cos’ha.'], ['4', 'Curalo con un piccolo gioco.'], ['5', 'Prendi le stelle: 3 se fai tutto al primo colpo.']], K = [['Altoparlante', 'legge la pagina ad alta voce; quello sotto una figura legge solo quella risposta'], ['Manina', 'mostra come si muove il dito nel gioco'], ['Freccia', 'torna indietro'], ['Aiutami', 'il gioco fa il passo al posto tuo'], ['Le mie stelle', 'mostra chi hai aiutato: tocca una figurina per rigiocarla'], ['Lettura automatica', 'quando dice sì, il gioco legge ogni pagina senza che tu tocchi niente'], ['Dottore o Dottoressa', 'cambia il tuo personaggio']];
-    mostra(alto('Come si gioca', '', 'daCome') + `<div class="foglio">${V.map(([n, t]) => `<p class="num"><b>${n}</b>${t}</p>`).join('')}<p>Se sbagli non succede niente: riprova!</p></div><div class="foglio"><h2>I tasti</h2>${K.filter(([n]) => haVoce || !/Alto|Lettura/.test(n)).map(([n, t]) => `<p><b>${n}</b>: ${t}.</p>`).join('')}</div><div class="foglio grandi"><h2>Per i grandi</h2><p>I casi sono inventati e molto semplificati: non sono consigli medici. Le stelle restano salvate in questo browser e le partite della versione normale non vengono toccate.</p></div>`, V.map(x => x[1]).join(' ') + ' Se sbagli non succede niente: riprova!');
+    ['come', 'lettura'].includes(schermo) || (come.da = schermo); schermo = 'come';
+    const V = [['1', 'Scegli un reparto e ascolta il paziente.'], ['2', 'Scegli lo strumento giusto per visitarlo.'], ['3', 'Guarda che cosa hai scoperto e indovina che cos’ha.'], ['4', 'Curalo con un piccolo gioco.'], ['5', 'Prendi le stelle: 3 se fai tutto al primo colpo.']], K = [['Altoparlante', 'legge la pagina ad alta voce; quello sotto una figura legge solo quella risposta'], ['Manina', 'mostra come si muove il dito nel gioco'], ['Freccia', 'torna indietro'], ['Aiutami', 'il gioco fa il passo al posto tuo'], ['Le mie stelle', 'mostra chi hai aiutato: tocca una figurina per rigiocarla'], ['Voce', 'scegli se il gioco legge tutto, solo le parole nuove, o niente'], ['Parola illuminata', 'toccala per sapere che cosa vuol dire. C’è quando hai scelto “Parole nuove”'], ['Dottore o Dottoressa', 'cambia il tuo personaggio']];
+    mostra(alto('Come si gioca', '', 'daCome') + `<div class="foglio">${V.map(([n, t]) => `<p class="num"><b>${n}</b>${t}</p>`).join('')}<p>Se sbagli non succede niente: riprova!</p></div><div class="foglio"><h2>I tasti</h2>${K.filter(([n]) => haVoce || !/Alto|Voce|Parola/.test(n)).map(([n, t]) => `<p><b>${n}</b>: ${t}.</p>`).join('')}</div>${haVoce ? `<div class="fondo">${a('lettura', S(LETTURA[modo()][2]) + 'Cambia la voce')}</div>` : ''}<div class="foglio grandi"><h2>Per i grandi</h2><p>I casi sono inventati e molto semplificati: non sono consigli medici. Le stelle restano salvate in questo browser e le partite della versione normale non vengono toccate.</p></div>`, V.map(x => x[1]).join(' ') + ' Se sbagli non succede niente: riprova!');
   }
   function nuovo(k, id) {
     rep = k; const L = CASI.filter(x => x.rep === k), da = L.filter(x => !D.s[x.id] && x !== c); c = id ? L.find(x => x.id === id) : mix(da.length ? da : L.filter(x => x !== c))[0];
@@ -4108,16 +4206,16 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   }
   const pz = triste => `<svg viewBox="4 6 56 58" class="pz" aria-hidden="true">${volto({ ...faccia, t: triste })}</svg>`, eta = () => c.eta ? c.eta + ' anni' : 'appena nato';
   function disegna() {
-    const r = REP[rep], testa = alto(r[0], `${faccia.nome}, ${eta()}`, 'casa') + `<div class="punti" role="img" aria-label="Passo ${passo + 1} di 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < passo ? 'f' : i === passo ? 'o' : ''}"></i>`).join('')}</div>`, dice = t => `<div class="dice">${pz(passo < 4)}<p>${t}</p></div>`, aiuto = `<div class="fondo">${a('aiutami', '<i>💡</i>Aiutami')}</div>`;
+    const r = REP[rep], testa = alto(r[0], `${faccia.nome}, ${eta()}`, 'casa') + `<div class="punti" role="img" aria-label="Passo ${passo + 1} di 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < passo ? 'f' : i === passo ? 'o' : ''}"></i>`).join('')}</div>`, dice = t => `<div class="dice">${pz(passo < 4)}<p>${ev(t)}</p></div>`, aiuto = `<div class="fondo">${a('aiutami', '<i>💡</i>Aiutami')}</div>`;
     casa.style.setProperty('--r', r[2]);
-    if (passo === 0) return mostra(testa + dice(c.dice) + `<p class="info">${r[3]}</p>` + a('avanti', S(ATT.steto) + 'Visita ' + faccia.nome, 'grosso ico'), c.dice);
-    if (passo === 1) { opz = mix([c.str, ...mix(Object.keys(STRUMENTI).filter(k => k !== c.str)).slice(0, 2)]); return mostra(testa + dice(c.dice) + `<h2>${c.dom}</h2><div class="tre">${opz.map((k, i) => carta('str', S(ATT[k]), STRUMENTI[k][0], i)).join('')}</div><p class="dico" role="status"></p>` + aiuto, c.dom); }
-    if (passo === 2) { opz = mix([c.nome, ...c.no]); return mostra(testa + scena() + `<p class="vede">${c.vede}</p><h2>Che cos’ha ${faccia.nome}?</h2><div class="tre figure">${opz.map((k, i) => carta('dx', FIGURE.disegno(k, c.s === 'f'), k, i)).join('')}</div><p class="dico" role="status"></p>` + aiuto, `${c.vede} Che cos’ha ${faccia.nome}?`); }
-    if (passo === 3) { mostra(testa + `<h2>${c.cura}</h2><p class="info">${c.testo}${/[!?]$/.test(c.testo) ? '' : '.'}</p><div class="mini"></div><p class="dico" role="status"></p>` + aiuto, `${c.cura}. ${c.testo}.`); const m = casa.querySelector('.mini'); gioco = GIOCHI[c.g](m, c.par); manina(m.querySelector('svg')); return; }
+    if (passo === 0) return mostra(testa + dice(c.dice) + `<p class="info">${ev(r[3])}</p>` + a('avanti', S(ATT.steto) + 'Visita ' + faccia.nome, 'grosso ico'), c.dice);
+    if (passo === 1) { opz = mix([c.str, ...mix(Object.keys(STRUMENTI).filter(k => k !== c.str)).slice(0, 2)]); return mostra(testa + dice(c.dice) + `<h2>${ev(c.dom)}</h2><div class="tre">${opz.map((k, i) => carta('str', S(ATT[k]), STRUMENTI[k][0], i)).join('')}</div><p class="dico" role="status"></p>` + aiuto, c.dom); }
+    if (passo === 2) { opz = mix([c.nome, ...c.no]); return mostra(testa + scena() + `<p class="vede">${ev(c.vede)}</p><h2>Che cos’ha ${faccia.nome}?</h2><div class="tre figure">${opz.map((k, i) => carta('dx', FIGURE.disegno(k, c.s === 'f'), k, i)).join('')}</div><p class="dico" role="status"></p>` + aiuto, `${c.vede} Che cos’ha ${faccia.nome}?`); }
+    if (passo === 3) { mostra(testa + `<h2>${ev(c.cura)}</h2><p class="info">${ev(c.testo)}${/[!?]$/.test(c.testo) ? '' : '.'}</p><div class="mini"></div><p class="dico" role="status"></p>` + aiuto, `${c.cura}. ${c.testo}.`); const m = casa.querySelector('.mini'); gioco = GIOCHI[c.g](m, c.par); manina(m.querySelector('svg')); return; }
     const st = err === 0 ? 3 : err < 3 ? 2 : 1, tutti = !D.s[c.id] && quante(rep) === 9; D.s[c.id] = Math.max(D.s[c.id] || 0, st); salva(); AUDIO.suona('bene');
-    mostra(testa + dice(c.eta ? 'Grazie, adesso sto meglio!' : 'Uè! Che bello!') + `<div class="stelle" role="img" aria-label="${st} stelle su 3">${[1, 2, 3].map(i => stella(i <= st, 'g')).join('')}</div>${tutti ? `<p class="vede">Hai aiutato tutti in questo reparto. Medaglia d’oro!</p>` : ''}<div class="foglio sai"><h2>Lo sapevi?</h2><p>${c.sai}</p></div>` + a('altro', S('<path d="M8 24h28M25 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>') + 'Un altro paziente', 'grosso ico') + `<div class="fondo">${a('casa', 'Torna ai reparti')}</div>`, `Ottimo lavoro! ${st === 1 ? 'Una stella' : st + ' stelle'}. Lo sapevi? ${c.sai}`);
+    mostra(testa + dice(c.eta ? 'Grazie, adesso sto meglio!' : 'Uè! Che bello!') + `<div class="stelle" role="img" aria-label="${st} stelle su 3">${[1, 2, 3].map(i => stella(i <= st, 'g')).join('')}</div>${tutti ? `<p class="vede">Hai aiutato tutti in questo reparto. Medaglia d’oro!</p>` : ''}<div class="foglio sai"><h2>Lo sapevi?</h2><p>${ev(c.sai)}</p></div>` + a('altro', S('<path d="M8 24h28M25 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>') + 'Un altro paziente', 'grosso ico') + `<div class="fondo">${a('casa', 'Torna ai reparti')}</div>`, `Ottimo lavoro! ${st === 1 ? 'Una stella' : st + ' stelle'}. Lo sapevi? ${c.sai}`);
   }
-  const msg = (t, bene) => { const m = casa.querySelector('.dico'); if (!m) return; m.textContent = t; m.className = 'dico ' + (bene ? 'b' : 's'); if (D.voce && !bene) leggi(t); };
+  const msg = (t, bene) => { const m = casa.querySelector('.dico'); if (!m) return; m.textContent = t; m.className = 'dico ' + (bene ? 'b' : 's'); if (modo() === 'tutto' && !bene) leggi(t); };
   // Una manina mostra il gesto finché non si tocca il gioco
   function manina(s) {
     if (!s || c.g === 'ricorda' || c.g === 'scegli') return; const k = c.par[0], N = [...s.querySelectorAll('.nodo')].slice(0, 2).map(n => n.getAttribute('transform').match(/[\d.]+/g).slice(0, 2).map(Number)), u = s.querySelector('g')?.getAttribute('transform')?.match(/[\d.]+/g)?.slice(0, 2).map(Number);
@@ -4129,7 +4227,7 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   // Dopo la risposta giusta si va avanti da soli, ma solo se si è ancora nello stesso punto
   function avanti(ms = 900) { if (finito) return; finito = 1; const q = c, p = passo; setTimeout(() => { if (c !== q || passo !== p) return; finito = 0; if (schermo !== 'caso') { passo++; return; } passo++; disegna(); }, ms); }
   function rispondi(b, giusto, t) {
-    if (finito || b.classList.contains('no')) return; if (giusto) { b.classList.add('ok'); msg(mix(['Esatto!', 'Ben fatto!', 'Proprio così!'])[0], 1); AUDIO.suona('ok'); avanti(); } else { err++; b.classList.add('no'); msg(t); AUDIO.suona('avviso'); }
+    if (finito || b.classList.contains('no')) return; if (giusto) { b.classList.add('ok'); msg(mix(['Esatto!', 'Ben fatto!', 'Proprio così!'])[0], 1); AUDIO.suona('ok'); avanti(modo() === 'parole' ? 1700 : 900); } else { err++; b.classList.add('no'); msg(t); AUDIO.suona('avviso'); }
   }
   const vinto = () => { if (finito) return; gioco?.ferma(); msg('Fatto! Ottimo lavoro!', 1); AUDIO.suona('ok'); avanti(1100); };
 
@@ -4207,17 +4305,18 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   // ---------- tasti ----------
   const AZB = {
     esci() { chiudi(); esci(); }, casa: reparti, rep: b => nuovo(b.dataset.k), album, come, sono(b) { D.f = +b.dataset.f; salva(); const y = casa.scrollTop; reparti(); casa.scrollTop = y; },
-    voce() { D.voce = D.voce ? 0 : 1; salva(); const y = casa.scrollTop; reparti(); casa.scrollTop = y; if (!D.voce) zitto(); }, leggi() { leggiTutto(); }, dimmi(b) { leggi(opzNome(+b.dataset.i)); },
+    lettura, modo(b) { D.modo = b.dataset.m; salva(); if (lettura.da === 'come') AZB.daCome(); else reparti(); }, leggi() { leggiTutto(); }, dimmi(b) { const n = opzNome(+b.dataset.i), k = n.toLowerCase(); leggi(modo() === 'parole' && PAROLE[k] ? `${n}: ${PAROLE[k]}.` : n); },
+    parola(b) { const k = b.dataset.w; casa.querySelector('.bolla')?.remove(); casa.insertAdjacentHTML('beforeend', `<div class="bolla" role="status"><p><b>${k[0].toUpperCase() + k.slice(1)}</b>: ${PAROLE[k]}.</p>${a('bolla', 'Ho capito')}</div>`); zitto(); parla(`${k}: ${PAROLE[k]}.`, b); }, bolla() { zitto(); casa.querySelector('.bolla')?.remove(); },
     daCome() { const d = come.da; if (d === 'caso' && c) { schermo = 'caso'; finito = 0; disegna(); } else if (d === 'album') album(); else reparti(); },
     rifai(b) { const x = CASI.find(y => y.id === b.dataset.id); nuovo(x.rep, x.id); }, altro() { nuovo(rep); }, avanti() { passo = 1; disegna(); },
     str(b) { const k = opz[b.dataset.i]; rispondi(b, k === c.str, `${STRUMENTI[k][0]}: ${STRUMENTI[k][1]}. Prova con un altro.`); },
-    dx(b) { const k = opz[b.dataset.i]; rispondi(b, k === c.nome, 'Non è questo. Guarda bene le figure e riprova.'); },
+    dx(b) { const k = opz[b.dataset.i]; if (k === c.nome && !finito && modo() === 'parole') { zitto(); parla(k, b); } rispondi(b, k === c.nome, 'Non è questo. Guarda bene le figure e riprova.'); },
     cosa(b) { gioco?.tocca?.(b); },
     aiutami() { if (finito) return; err++; if (passo === 3) return gioco?.risolvi(); const g = passo === 1 ? c.str : c.nome, b = casa.querySelectorAll('.opz')[opz.indexOf(g)]; b.classList.add('ok'); msg(passo === 1 ? `${STRUMENTI[g][0]}: ${STRUMENTI[g][1]}.` : `È questo: ${g}.`, 1); avanti(1800); },
   };
   casa.addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; if (!['str', 'dx', 'cosa'].includes(b.dataset.b)) AUDIO.suona('tocco'); AZB[b.dataset.b](b); });
   function chiudi() { gioco?.ferma(); gioco = null; c = null; zitto(); }
-  return { apri: reparti, chiudi, get _() { return { c, passo, finito, D, gioco, opz }; }, _nuovo: nuovo };
+  return { apri() { if (haVoce && !D.modo) { schermo = 'casa'; lettura(); } else reparti(); }, chiudi, get _() { return { c, passo, finito, D, gioco, opz }; }, _nuovo: nuovo };
 };
 </script>
 <script>
