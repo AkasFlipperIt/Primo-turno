@@ -1941,6 +1941,923 @@ const PASSI = (() => {
 if (typeof module !== 'undefined') module.exports = PASSI;
 </script>
 <script>
+// Domande dei minigiochi, raccolte per argomento. DOMANDE.scegli(caso, passi) mette in ogni passaggio a risposta una domanda del suo argomento.
+// Una riga per domanda: testo|giusta#perché|così così#perché|sbagliata#perché. Gioco di fantasia: non sono indicazioni mediche.
+const DOMANDE = (() => {
+  const leggi = t => t.trim().split('\n').reduce((o, r) => { r = r.trim(); if (r[0] === '@') o[o.k = r.slice(1)] = []; else if (r) o[o.k].push(r.split('|')); return o; }, {});
+
+  // ==================== TERAPIE: argomenti ====================
+  const TEMI = leggi(`
+@antibiotico
+Prima dell’antibiotico servono le colture. Quando le prelevi?|Subito prima della prima dose, senza ritardarla#così si trova il germe giusto.|Dopo tre giorni di cura#A quel punto il germe può non crescere più.|Mai, basta la febbre#La febbre non dice quale germe è.
+Dopo due giorni la febbre è scesa. Cosa fai con l’antibiotico?|Continuo per i giorni previsti e rivaluto#fermarsi presto può far tornare l’infezione.|Dimezzo la dose#Una dose troppo bassa non basta.|Lo sospendo subito#L’infezione può tornare.
+Arriva l’esito della coltura con le sensibilità. Come lo usi?|Passo all’antibiotico più mirato#si cura bene e si creano meno resistenze.|Aggiungo un altro antibiotico per sicurezza#Più farmaci non vuol dire cura migliore.|Lo archivio#Può cambiare la terapia.
+Dopo la prima dose compaiono macchie sulla pelle e prurito. Cosa fai?|Fermo il farmaco e controllo respiro e pressione#può essere l’inizio di un’allergia.|Rallento l’infusione e aspetto#Prima si ferma, poi si valuta.|Continuo: passerà#Un’allergia può peggiorare in fretta.
+Come regoli la dose se i reni funzionano poco?|La adatto alla funzione renale#molti antibiotici si accumulano.|Do sempre la dose piena#Può diventare tossica.|Non do nulla#L’infezione va curata comunque.
+@sepsi
+Pressione bassa e infezione: cosa parte nella prima ora?|Colture, antibiotico e liquidi#ogni ora di ritardo pesa.|Solo gli esami#La cura non aspetta tutti gli esiti.|Un antipiretico e riposo#La febbre è solo un segno.
+Quale esame dice se ai tessuti arriva poco ossigeno?|I lattati nel sangue#se scendono, la cura funziona.|Il colesterolo#Non cambia in poche ore.|Il gruppo sanguigno#Serve per le trasfusioni.
+Dopo i liquidi la pressione resta bassa. Cosa aggiungi?|Un farmaco che stringe i vasi#sostiene la pressione mentre si cura l’infezione.|Altri dieci litri di liquidi#Troppi liquidi finiscono nei polmoni.|Un diuretico#Abbasserebbe ancora la pressione.
+Quale segno semplice ti dice che i reni ricevono sangue?|Quanta urina produce ogni ora#è un controllo continuo e preciso.|Il colore delle unghie#Dice poco sui reni.|La sete#Non misura la funzione dei reni.
+Trovi una raccolta di pus. Basta l’antibiotico?|No, la raccolta va anche svuotata#il farmaco entra male nel pus.|Sì, a dose doppia#La raccolta resta lì.|Sì, se non fa male#Può peggiorare anche senza dolore.
+@polmoni
+Il paziente respira a fatica. In che posizione lo metti?|Seduto, con il busto sollevato#i polmoni si espandono meglio.|Sdraiato piatto#Respirare diventa più faticoso.|A testa in giù#Peggiora il respiro.
+Cosa segui per capire se il respiro peggiora?|Frequenza del respiro e saturazione#cambiano prima degli altri segni.|Solo la temperatura#La febbre non misura il respiro.|L’appetito#Conta, ma non avvisa in tempo.
+La saturazione scende a 86%. Prima mossa?|Do ossigeno e controllo che le vie aeree siano libere#prima il respiro.|Ripeto la radiografia#Prima si corregge l’ossigeno.|Aspetto un’ora#Un’ora è troppa.
+Come aiuti un polmone pieno di muco?|Con esercizi di respiro, tosse assistita e movimento#il muco si stacca meglio.|Con un sedativo della tosse forte#La tosse serve a pulire.|Con il letto fermo per giorni#Il muco ristagna.
+@isolamento
+La malattia si trasmette per via aerea. Dove metti il paziente?|In stanza singola, con mascherina per chi entra#si proteggono gli altri malati.|In una stanza da sei, vicino alla finestra#La finestra non basta.|In corridoio#Così la diffonde.
+Qual è il gesto che ferma più infezioni in ospedale?|Lavarsi le mani prima e dopo ogni paziente#è semplice e funziona.|Portare sempre i guanti senza cambiarli#Così i germi viaggiano sui guanti.|Aprire le porte#Non ferma il contagio.
+Chi avvisi delle persone che gli sono state vicino?|Il servizio di igiene, che valuta i contatti#qualcuno può aver bisogno di controlli.|Solo i parenti stretti#Anche altri possono essere esposti.|Nessuno, per riservatezza#La segnalazione protegge tutti.
+Come smaltisci guanti e camice dopo la visita?|Nel contenitore apposito, prima di uscire#i germi restano nella stanza.|Li tengo per il paziente dopo#Li porteresti da un letto all’altro.|Li lascio sulla sedia#Contaminano la stanza.
+@scompenso
+Le gambe sono gonfie e il respiro è corto. Quale misura quotidiana ti aiuta di più?|Il peso, ogni mattina#mostra i liquidi persi o trattenuti.|La statura#Non cambia.|La vista#Non c’entra con i liquidi.
+Dai un diuretico in vena. Quale esame controlli?|Potassio e funzione dei reni#il diuretico li può alterare.|Il gruppo sanguigno#Non cambia.|Il ferro#Non è la prima cosa.
+Il paziente soffoca se si sdraia. Perché?|I liquidi tornano verso i polmoni#da seduto respira meglio.|Ha paura del buio#Può esserci ansia, ma la causa è il cuore.|Il letto è troppo duro#Il problema sono i liquidi.
+Quale ecografia ti spiega quanto bene pompa il cuore?|L’ecocardiogramma#mostra forza e valvole.|L’ecografia della tiroide#Guarda un altro organo.|Nessuna, basta il polso#Il polso non mostra le valvole.
+@coaguli
+Dai un anticoagulante. Quale rischio spieghi?|Che può sanguinare più facilmente#deve segnalare lividi, urine rosse o feci nere.|Che ingrasserà#Non è l’effetto da temere.|Nessuno#Il sanguinamento va sempre spiegato.
+Prima di una cura che scioglie i coaguli, cosa cerchi?|Operazioni, emorragie o traumi recenti#aumentano il rischio di sanguinare.|Il gruppo sanguigno e basta#Serve, ma non decide la cura.|Le allergie ai gatti#Non cambiano questa scelta.
+Cosa fa crescere il rischio di un coagulo nelle gambe?|Stare fermi a lungo#il sangue scorre più lento.|Camminare molto#Il movimento aiuta la circolazione.|Bere acqua#Aiuta, non danneggia.
+Il paziente prende già un altro farmaco per il sangue. Cosa fai?|Controllo le interazioni prima di dare la dose#due farmaci insieme possono far sanguinare.|Do la dose e controllo domani#Il controllo viene prima.|Non lo scrivo#Va sempre segnato in cartella.
+@bpco
+Quanto ossigeno dai a chi ha i bronchi malati da anni?|Quello che basta per arrivare a 88-92%#troppo può far accumulare anidride carbonica.|Il massimo possibile#Può addormentare il respiro.|Nessuno#L’ossigeno basso è pericoloso.
+Come controlli se si accumula anidride carbonica?|Con un’emogasanalisi#misura ossigeno e anidride carbonica.|Solo con il saturimetro#Non vede l’anidride carbonica.|Con la temperatura#Non la misura.
+Il paziente è sempre più assonnato. Cosa temi?|Che stia trattenendo anidride carbonica#può servire la ventilazione con maschera.|Che abbia dormito poco#Prima si esclude la causa grave.|Niente, si riposa#La sonnolenza qui è un allarme.
+Cosa riduce di più le prossime ricadute?|Smettere di fumare#è la cura che cambia di più il futuro.|Cambiare materasso#Non agisce sui bronchi.|Stare sempre a letto#I muscoli si indeboliscono.
+@potassio
+Il potassio è molto alto. Quale esame fai subito?|L’elettrocardiogramma#il cuore è il primo a soffrire.|La radiografia del piede#Non serve.|L’esame della vista#Non serve.
+Il tracciato è alterato dal potassio alto. Quale farmaco protegge il cuore?|Il calcio in vena#agisce in pochi minuti sul cuore.|Altro potassio#Peggiorerebbe tutto.|Una vitamina#Non protegge il cuore.
+Perché insieme all’insulina si dà glucosio?|Per non far crollare la glicemia#l’insulina porta il potassio nelle cellule, ma abbassa gli zuccheri.|Per dare energia ai muscoli#Il motivo vero è evitare l’ipoglicemia.|Per il sapore#Va in vena.
+Quale terapia abituale controlli?|I farmaci che alzano il potassio o affaticano i reni#vanno sospesi o corretti.|Le gocce per gli occhi#Di solito non c’entrano.|Nessuna#I farmaci sono una causa frequente.
+@potassiobasso
+Il potassio è basso. Come lo dai in vena?|Lentamente, con il monitor acceso#troppo in fretta può fermare il cuore.|Tutto in un colpo#È molto pericoloso.|Senza controlli, è un sale#Serve il monitor.
+Il potassio non sale. Quale altro sale controlli?|Il magnesio#se manca, il potassio non si corregge.|Il sale da cucina#Non spiega il problema.|Nessuno#Il magnesio va misurato.
+Quali farmaci fanno perdere potassio?|Molti diuretici#lo eliminano con le urine.|Gli antidolorifici da banco#Non è l’effetto più tipico.|Le gocce di vitamina D#Agiscono soprattutto sul calcio.
+Cosa ti preoccupa di più quando il potassio è basso?|Le aritmie#il cuore diventa instabile.|La caduta dei capelli#Non è il rischio immediato.|Il singhiozzo#Non è il pericolo principale.
+@renimuscoli
+I muscoli danneggiati liberano sostanze che bloccano i reni. Come li proteggi?|Con molti liquidi in vena, controllando le urine#i reni si lavano.|Con un diuretico e poca acqua#I reni si asciugano.|Con un massaggio#Non protegge i reni.
+Le urine sono scure come la cola. Cosa indica?|Proteine dei muscoli nelle urine#è il segno del danno muscolare.|Che ha bevuto cola#Non colora così le urine.|Che va tutto bene#È un allarme.
+Quale valore segui per capire se il danno ai muscoli cala?|La CPK#sale con il danno e poi scende.|Il colesterolo#Non lo misura.|Il ferro#Non è il valore giusto.
+Quale sale può salire all’improvviso e fermare il cuore?|Il potassio#esce dalle cellule danneggiate.|Lo iodio#Non dà questo rischio.|Il fluoro#Non c’entra.
+@reni
+Come misuri se i reni stanno ripartendo?|Conto l’urina e controllo la creatinina#insieme dicono come va.|Chiedo se ha sete#Non basta.|Guardo il colore della pelle#Dice poco.
+Quale antidolorifico eviti se i reni soffrono?|Gli antinfiammatori come l’ibuprofene#riducono il sangue ai reni.|Tutti, senza eccezioni#Alcuni si possono usare con la dose giusta.|Nessuno#Alcuni peggiorano il danno.
+Trovi proteine e sangue nelle urine. Cosa significa?|Che il filtro dei reni è irritato#va seguito nel tempo.|Che ha mangiato carne#Non basta a spiegarlo.|Che è guarito#È un segno da controllare.
+Quale valore di pressione controlli spesso?|Quella arteriosa, perché i reni malati la fanno salire#e la pressione alta li danneggia ancora.|Quella delle gomme#Meglio restare sul paziente.|Nessuna#Pressione e reni sono legati.
+@liquidi
+Come capisci se una persona è disidratata?|Bocca asciutta, poca urina e cuore veloce#sono segni che si vedono subito.|Dal colore degli occhi#Non cambia.|Solo dalla sete#La sete può mancare.
+Quando il paziente riesce a bere, come lo reidrati?|A piccoli sorsi, con una soluzione di sali e zuccheri#si assorbe bene e non fa vomitare.|Un litro tutto insieme#Può vomitarlo.|Con bibite molto zuccherate#Possono peggiorare la diarrea.
+Stai dando molti liquidi. Cosa ti dice che sono troppi?|Il respiro si fa corto e si gonfiano le gambe#i liquidi stanno uscendo dai vasi.|Ha meno sete#È un buon segno.|Urina di più#Di solito è un buon segno.
+Quali esami controlli mentre reintegri?|Sodio, potassio e funzione dei reni#guidano la scelta dei liquidi.|Solo il colesterolo#Non serve qui.|Nessuno, basta l’occhio#I sali non si vedono a occhio.
+@pancia
+Quali segni ti fanno chiamare il chirurgo?|Pancia dura, dolore forte e febbre#può esserci una perforazione.|Un po’ di brontolio#È normale.|La fame#È un buon segno.
+Vomito e diarrea in più persone dopo la stessa cena. A cosa pensi?|A un cibo contaminato#si chiede cosa hanno mangiato tutti.|A una coincidenza#Più casi insieme fanno pensare al cibo.|A un’allergia di famiglia#È poco probabile.
+C’è sangue nelle feci. Cosa fai?|Lo segnalo e cerco la causa#può essere infezione, infiammazione o emorragia.|Aspetto una settimana#È un segno da valutare subito.|Do un lassativo#Può peggiorare.
+Quando può ricominciare a mangiare?|Quando non vomita più, con cibi leggeri e poco per volta#l’intestino riparte piano.|Subito, un pranzo completo#È troppo.|Mai, finché c’è dolore lieve#Digiunare a lungo indebolisce.
+@pancreas
+Quale esame del sangue conferma il pancreas infiammato?|La lipasi#sale molto nelle prime ore.|La vitamina C#Non c’entra.|Il gruppo sanguigno#Non dice nulla sul pancreas.
+Quale causa cerchi con l’ecografia?|I calcoli della colecisti#possono bloccare il dotto del pancreas.|Un osso rotto#L’ecografia qui guarda le vie biliari.|I denti cariati#Non c’entrano.
+Quando si ricomincia a mangiare?|Appena dolore e nausea lo permettono#nutrirsi presto protegge l’intestino.|Dopo un mese di digiuno#Il digiuno lungo indebolisce.|Subito, con una frittura#I grassi peggiorano il dolore.
+Quale segno indica che la malattia diventa grave?|Il respiro peggiora e l’urina cala#stanno soffrendo altri organi.|Il dolore si calma#È un miglioramento.|Ha voglia di alzarsi#È un buon segno.
+@fegato
+La pelle è gialla. Quale sostanza si è accumulata?|La bilirubina#il fegato non riesce a eliminarla.|Il carotene delle carote#Colora la pelle, ma non gli occhi.|Il ferro#Dà un colore diverso.
+Quale esame dice se il fegato produce ancora le sue proteine?|I tempi di coagulazione#il fegato fabbrica i fattori che fermano il sangue.|La glicemia, da sola#Può cambiare, ma non basta.|La radiografia del torace#Non misura il fegato.
+Il paziente diventa confuso. Cosa temi?|Che il fegato non pulisca più il sangue#le sostanze tossiche arrivano al cervello.|Che sia annoiato#È un segno da prendere sul serio.|Che abbia bisogno di un sonnifero#Può peggiorare la confusione.
+Quale sostanza va evitata del tutto?|L’alcol#è tossico per un fegato già malato.|L’acqua#Di solito serve.|La frutta#Si può mangiare.
+@veleni
+Prima domanda a chi accompagna un intossicato?|Cosa ha preso, quanto e quando#decide l’antidoto e i tempi.|Di chi è la colpa#Non aiuta a curarlo.|Che lavoro fa, e basta#Può servire, ma prima la sostanza.
+Chi chiami per sapere come trattare una sostanza insolita?|Il Centro antiveleni#risponde giorno e notte.|Il negozio che l’ha venduta#Può dare l’etichetta, non la cura.|Nessuno#Un parere esperto cambia la cura.
+Fai vomitare chi ha ingerito una sostanza sconosciuta?|No: può bruciare di nuovo la gola o finire nei polmoni#si segue il Centro antiveleni.|Solo se è sveglio#Anche da svegli è rischioso.|Sì, sempre#È pericoloso.
+Quale oggetto chiedi ai familiari di portare?|La confezione della sostanza#l’etichetta dice cosa contiene.|Il pigiama#Può aspettare.|Niente#La confezione fa guadagnare tempo.
+Prima dell’antidoto, cosa viene sempre?|Vie aeree, respiro e circolazione#si stabilizza la persona e intanto si prepara l’antidoto.|La cartella completa#Si compila dopo.|Una radiografia#Raramente è la prima cosa.
+@fumo
+Un’intera famiglia ha mal di testa in casa, d’inverno. Cosa sospetti?|Il monossido di carbonio di una stufa#non ha odore né colore.|L’influenza, senza altri controlli#È l’errore più comune.|Il televisore troppo alto#Non spiega la nausea di tutti.
+Perché il saturimetro può ingannare in questo caso?|Legge il monossido come se fosse ossigeno#serve un prelievo di sangue.|Perché le dita sono fredde#Può disturbare, ma il problema è un altro.|Non inganna mai#Con il monossido sì.
+Quale cura si dà subito a chi ha respirato fumo?|Ossigeno al 100%#stacca il monossido dal sangue.|Aria fresca e basta#Aiuta, ma troppo poco.|Un caffè#Non serve.
+Se vedi fuliggine nel naso e la voce è rauca, cosa temi?|Che la gola si gonfi e chiuda il respiro#si valuta presto il tubo.|Un raffreddore#La fuliggine dice altro.|Niente, è solo sporco#È un segno di ustione delle vie aeree.
+@ossigeno
+A cosa serve la camera iperbarica?|A far sciogliere più ossigeno nel sangue#e a ridurre le bolle di gas.|A dormire meglio#Non è il suo scopo.|A raffreddare il corpo#Non serve a quello.
+Un sub ha dolori dopo l’immersione. Cosa chiedi?|Profondità, durata e velocità di risalita#aiutano a capire se si sono formate bolle.|Che pesci ha visto#Non serve alla cura.|Se sa nuotare#Non decide la cura.
+Mentre organizzi il trasporto, cosa dai subito?|Ossigeno puro con la maschera#aiuta a eliminare il gas in eccesso.|Un sonnifero#Nasconde i sintomi.|Niente fino all’arrivo#L’ossigeno va dato subito.
+Quando può tornare a immergersi?|Solo dopo la visita di un medico esperto#serve un controllo completo.|Domani#È troppo presto.|Quando se la sente#Sentirsi bene non basta.
+@ormoni
+Quando la tiroide lavora troppo, quali segni aspetti?|Cuore veloce, febbre e agitazione#il corpo va troppo in fretta.|Freddo e sonno#Sono i segni della tiroide lenta.|Nessuno#I segni sono importanti.
+Chi prende cortisone da anni lo sospende di colpo. Cosa rischia?|Una crisi con pressione molto bassa#il corpo non ne produce abbastanza.|Solo un po’ di stanchezza#Può essere molto più grave.|Niente#Va sempre ridotto poco alla volta.
+Quale causa scatena spesso una crisi ormonale?|Un’infezione o un intervento#il corpo chiede più ormoni.|Un film triste#Non basta.|Il cambio dell’ora#Non è una causa tipica.
+Cosa controlli spesso nelle prime ore?|Pressione, battito, temperatura e glicemia#gli ormoni li cambiano tutti.|Solo l’altezza#Non cambia.|Il numero di scarpe#Non serve.
+@sodio
+Il sodio è molto basso. Come lo correggi?|Piano, con controlli ogni poche ore#correre può danneggiare il cervello.|In un’ora, tutto#È pericoloso.|Facendo bere molta acqua#Lo abbassa ancora.
+Quale segno di sodio basso ti allarma di più?|Confusione o convulsioni#il cervello si sta gonfiando.|La fame#Non è tipica.|I capelli secchi#Non sono un’urgenza.
+Quale farmaco è una causa frequente?|Il diuretico#fa perdere sale con le urine.|Lo sciroppo per la tosse#Di solito no.|La crema per le mani#Non arriva ai sali del sangue.
+Quanto spesso ripeti l’esame del sodio?|Ogni poche ore, all’inizio#così la correzione resta lenta.|Una volta al mese#È troppo tardi.|Mai#Senza controlli si sbaglia velocità.
+@calcio
+Il calcio è troppo alto. Qual è la prima cura?|Liquidi in vena#aiutano i reni a eliminarlo.|Latte e formaggi#Aggiungono calcio.|Vitamina D#Lo alza ancora.
+Quali disturbi dà il calcio alto?|Sete, stitichezza e confusione#colpisce reni, intestino e cervello.|Solo prurito#Non è il segno principale.|Nessuno#Può essere grave.
+Perché cerchi una malattia delle ossa o un tumore?|Perché possono liberare calcio nel sangue#la causa va curata.|Per curiosità#C’è un motivo preciso.|Non la cerco#Il calcio risalirebbe.
+Quale organo controlli con attenzione?|I reni#il calcio alto li danneggia.|Le orecchie#Non sono il bersaglio.|I denti#Non è lì il pericolo.
+@diabete
+Nella chetoacidosi, cosa si corregge per primo?|I liquidi, poi l’insulina guardando il potassio#il corpo è molto disidratato.|Solo lo zucchero, in fretta#Un calo rapido è pericoloso.|L’appetito#Viene molto dopo.
+La glicemia scende bene con l’insulina. Quale sale può crollare?|Il potassio#l’insulina lo spinge nelle cellule.|Lo iodio#Non cambia così.|Nessuno#Il potassio va controllato spesso.
+Quali segni fanno sospettare un diabete mai scoperto?|Molta sete, molta urina e perdita di peso#lo zucchero trascina via l’acqua.|Starnuti#Fanno pensare ad altro.|Mal di denti#Non è un segno tipico.
+Perché non si abbassa la glicemia di colpo?|Perché il cervello può gonfiarsi#si scende piano, con controlli.|Perché l’insulina costa#Non è questo il motivo.|Si può, anzi conviene#È rischioso.
+@glicemia
+Se è cosciente e la glicemia è bassa, cosa gli dai?|Zucchero o succo di frutta, poi un controllo dopo 15 minuti#risale in fretta.|Insulina#La abbasserebbe ancora.|Solo acqua#Non contiene zucchero.
+Se è incosciente per la glicemia bassa, cosa eviti?|Di dargli da bere#può finire nei polmoni.|Il glucosio in vena#È la cura giusta.|Il glucagone#È una cura possibile.
+Quali segni avvisano che la glicemia sta scendendo?|Sudore, tremore, fame e confusione#il cervello chiede zucchero.|Sete e molta urina#Sono segni di glicemia alta.|Tosse#Non è un segno tipico.
+Dopo la ripresa, cosa cerchi di capire?|Perché è successo: pasto saltato, dose o sforzo#così non si ripete.|Niente, sta bene#Può ricapitare.|Chi deve pagare#Non aiuta il paziente.
+@diabetegrav
+In gravidanza la glicemia è alta. Quale cura è adatta?|Dieta seguita e, se non basta, insulina#l’insulina non passa al bambino.|Digiuno#Fa male a mamma e bambino.|Niente, passa da sola#Le glicemie alte pesano sul bambino.
+Quando si misura la glicemia?|A digiuno e dopo i pasti#mostra l’intera giornata.|Una volta al mese#È troppo poco.|Solo quando ha sete#Può essere alta senza sintomi.
+Cosa si controlla dopo la nascita?|La glicemia del neonato#può scendere nelle prime ore.|Il colore dei capelli#Non serve.|Nulla#Il controllo è importante.
+@allergia
+Labbra gonfie, respiro che fischia, pressione bassa. Quale farmaco viene per primo?|L’adrenalina nel muscolo della coscia#agisce in pochi minuti.|L’antistaminico in compresse#Agisce troppo piano.|Una crema per il prurito#Non aiuta il respiro.
+Dopo la cura sta bene. Lo mandi subito a casa?|No, resta in osservazione#i sintomi possono tornare dopo ore.|Sì, se promette di riposare#Una ricaduta può essere grave.|Sì, subito#È rischioso.
+Cosa deve avere sempre con sé chi ha avuto una reazione grave?|L’adrenalina pronta all’uso e le istruzioni#ogni minuto conta.|Solo un braccialetto#Utile, ma non cura.|Un termometro#Non serve qui.
+Come scopri che cosa ha scatenato la reazione?|Chiedo cibi, farmaci e punture delle ultime ore#poi si fanno le prove allergiche.|Provo a ridargli tutto#È pericoloso.|Non serve saperlo#Bisogna evitarlo in futuro.
+@respbimbo
+Un bambino respira in fretta. Quale segno ti preoccupa di più?|La pelle rientra tra le costole a ogni respiro#sta facendo molta fatica.|Ha il naso che cola#È frequente.|Vuole giocare#È un buon segno.
+Come visiti un bambino che respira male?|In braccio al genitore, senza farlo piangere#il pianto consuma ossigeno.|Lo stendo e lo tengo fermo#Si agita e peggiora.|Da solo in una stanza#Si spaventa.
+Come sai se un lattante si stanca troppo?|Mangia meno della metà del solito#respira così forte che non riesce a succhiare.|Dorme di notte#È normale.|Sorride#È un buon segno.
+Come si usa lo spruzzino con un bambino piccolo?|Con il distanziatore e la mascherina#il farmaco arriva ai bronchi.|Direttamente in bocca, in fretta#Quasi tutto resta sulla lingua.|Nel naso#Non è la strada giusta.
+@febbrebimbo
+Come calcoli la dose dell’antipiretico per un bambino?|In base al peso#è il modo sicuro.|In base all’altezza della febbre#La dose non dipende dai gradi.|Metà di quella di un adulto#Può essere troppa.
+Quale segno, insieme alla febbre, ti fa correre?|Macchie rosse che non spariscono premendo un vetro#possono indicare un’infezione grave.|Le guance rosse#Sono frequenti.|La fronte calda#È la febbre stessa.
+Quale farmaco non si dà a un bambino con l’influenza o la varicella, salvo indicazione dello specialista?|L’aspirina#può causare una malattia rara e grave.|Il paracetamolo#Si può usare alla dose giusta.|L’acqua#Serve.
+Come lo tieni a suo agio mentre ha la febbre?|Vestito leggero e da bere spesso#il calore esce e non si disidrata.|Sotto tre coperte#Il calore resta dentro.|In un bagno gelato#Gli brividi alzano la febbre.
+@bimbo
+Come misuri il dolore di un bambino di quattro anni?|Gli faccio indicare una faccina#è un modo adatto alla sua età.|Chiedo solo ai genitori#Aiutano, ma il dolore è suo.|Se non piange non ha dolore#Alcuni stanno zitti per paura.
+Come gli spieghi quello che stai per fare?|Con parole semplici e vere, prima di toccarlo#così si fida.|Gli dico che non sentirà nulla#Se poi sente, non si fida più.|Non glielo dico#Si spaventa di più.
+Chi resta accanto a lui durante la cura?|Un genitore, quando è possibile#lo calma e aiuta tutti.|Nessuno, disturbano#La presenza lo tranquillizza.|Un estraneo#Non lo rassicura.
+Come scegli la dose dei farmaci?|Dal peso, ricontrollando il calcolo in due#un errore di virgola è grave.|A occhio#È pericoloso.|Dall’età, e basta#Bambini della stessa età pesano in modo diverso.
+@neonato
+Come tieni al caldo un neonato malato?|In culla riscaldata, controllando la temperatura#perde calore in fretta.|Con una borsa bollente accanto#Può scottarsi.|Lasciandolo scoperto#Si raffredda in pochi minuti.
+Quale segno di infezione può dare un neonato?|Mangia poco ed è molle, anche senza febbre#i segni sono sfumati.|Solo febbre alta#A volte la temperatura è bassa.|Piange quando ha fame#È normale.
+Un neonato è giallo il primo giorno di vita. Cosa fai?|Misuro subito la bilirubina#così presto non è normale.|Aspetto due settimane#Può danneggiare il cervello.|Lo metto al sole in terrazza#Non è una cura sicura.
+Durante la luce blu, cosa proteggi?|Gli occhi, con una mascherina#e si controllano peso e temperatura.|I capelli#Non corrono rischi.|Niente#Gli occhi vanno coperti.
+@gravidanza
+Prima di dare un farmaco in gravidanza, cosa controlli?|Che sia sicuro per lei e per il bambino#alcuni passano la placenta.|Solo il prezzo#Conta la sicurezza.|Nulla, tutti vanno bene#Non è vero.
+In che posizione fai stendere una donna a fine gravidanza?|Sul fianco sinistro#la pancia non schiaccia i grandi vasi.|Sulla schiena, piatta#La pressione può scendere.|A pancia in giù#Non è possibile.
+Come controlli che il bambino stia bene?|Battito fetale e movimenti#sono i segni più diretti.|Misurando la pancia ogni ora#Non cambia in un’ora.|Chiedendo al padre#Meglio chiedere alla mamma, e ascoltare il battito.
+Quale segno deve farla tornare subito?|Sangue, perdita di acqua o bambino che non si muove#vanno valutati subito.|Voglia di gelato#Può stare tranquilla.|Un po’ di sonno#È comune.
+@preeclampsia
+Pressione alta e proteine nelle urine in gravidanza. Quale farmaco previene le convulsioni?|Il solfato di magnesio#protegge il cervello.|Il ferro#Serve per altro.|Un antibiotico#Non è un’infezione.
+Quale disturbo ti fa temere una convulsione?|Mal di testa forte e lampi nella vista#il cervello sta soffrendo.|Fame#Non è un allarme.|Mal di piedi#Da solo non lo è.
+Qual è la cura definitiva?|Far nascere il bambino al momento giusto#la malattia dipende dalla placenta.|Stare a dieta#Non basta.|Bere tisane#Non cura.
+Dai magnesio in vena. Cosa controlli?|Riflessi, respiro e urina#se calano, la dose è troppa.|La vista da lontano#Non basta.|Nulla, è un minerale#Troppo magnesio blocca il respiro.
+Dopo il parto il pericolo è finito?|No, si controlla la pressione ancora per giorni#una crisi può venire anche dopo.|Sì, subito#Il rischio resta.|Dipende dal peso del bambino#Non è quello che conta.
+@perdite
+Come misuri quanto sangue sta perdendo?|Conto e peso gli assorbenti, e seguo polso e pressione#a occhio si sbaglia.|Lo chiedo a fine giornata#È tardi.|Guardo solo il viso#Il pallore arriva tardi.
+Perché chiedi il gruppo sanguigno e il fattore Rh?|Per la trasfusione e per proteggere le gravidanze future#con Rh negativo può servire una cura.|Per l’oroscopo#No, serve davvero.|Non lo chiedo#È importante.
+Dopo un aborto spontaneo, cosa le dici?|Che non è colpa sua, e che può chiedere aiuto#ha bisogno anche di ascolto.|Di non pensarci#Non la aiuta.|Niente, è un fatto privato#Il silenzio pesa.
+Quale segno, a casa, deve farla tornare?|Febbre o sangue che aumenta#può esserci un’infezione o un residuo.|Un po’ di stanchezza#È comune.|La fame#È un buon segno.
+@ohss
+La pancia si riempie di liquido dopo la cura per la fertilità. Cosa misuri ogni giorno?|Peso e giro della pancia#mostrano se il liquido aumenta.|La statura#Non cambia.|La vista#Non serve.
+Le ovaie sono molto grandi. Cosa sconsigli?|Sforzi e movimenti bruschi#un ovaio può girarsi.|Di bere#Deve bere il giusto.|Di parlare#Può farlo.
+Il sangue è più denso. Quale rischio previeni?|Un coagulo nelle gambe o nei polmoni#può servire un anticoagulante.|Un raffreddore#Non è legato.|Una carie#Non è legata.
+@sangue
+Le piastrine sono molto basse. Cosa eviti?|Punture nei muscoli e farmaci come l’aspirina#possono far sanguinare.|La verdura#Si può mangiare.|L’acqua#Serve.
+Prima di ogni trasfusione, qual è il controllo più importante?|Identità del paziente e sacca, letti in due#uno scambio può essere mortale.|Il colore della sacca#Non basta.|Nessuno, ha già controllato il laboratorio#Il controllo al letto è obbligatorio.
+Durante la trasfusione compaiono brividi e mal di schiena. Cosa fai?|Fermo subito e avviso#può essere una reazione grave.|La faccio andare più in fretta#Peggiora tutto.|Do una coperta e continuo#Prima si ferma la sacca.
+Quali segni dà un’anemia importante?|Pallore, fiato corto e cuore veloce#arriva poco ossigeno ai tessuti.|Fame continua#Non è tipica.|Vista più acuta#No.
+@falciforme
+Cosa scatena spesso una crisi dolorosa nell’anemia falciforme?|Freddo, disidratazione o infezione#i globuli si deformano e bloccano i vasi.|Un compito difficile#Non è la causa principale.|Il latte#Non c’entra.
+Come tratti il dolore?|Subito e bene, anche con farmaci forti#è un dolore vero e intenso.|Aspetto che passi#Può durare giorni.|Con il ghiaccio#Il freddo peggiora la crisi.
+Quale complicanza controlli con la saturazione?|Un danno ai polmoni#febbre e fiato corto sono un allarme.|Una carie#No.|La miopia#No.
+@pelle
+Come controlli se l’arrossamento della pelle si allarga?|Segno il bordo con la penna#domani si vede se avanza.|Vado a memoria#Si sbaglia facilmente.|Lo copro e basta#Non si vede più nulla.
+Il dolore è molto più forte di quanto si vede. Cosa temi?|Un’infezione profonda che corre veloce#serve subito il chirurgo.|Che esageri#È un segno da ascoltare.|Un livido#Non spiega la febbre.
+Come posizioni la gamba infetta e gonfia?|Sollevata#il gonfiore cala.|A penzoloni#Si gonfia di più.|Sotto sforzo#Peggiora.
+Da dove può essere entrato il germe?|Da un taglietto o dalla pelle rotta tra le dita#va curata anche la porta d’ingresso.|Dal telefono#Poco probabile.|Dal nulla#C’è quasi sempre una piccola ferita.
+@zoster
+Da quale virus nasce il fuoco di Sant’Antonio?|Da quello della varicella, rimasto nei nervi#si risveglia anni dopo.|Da quello dell’influenza#È un altro virus.|Da un fungo#È un virus.
+Quando funziona meglio l’antivirale?|Nei primi tre giorni#accorcia la malattia e il dolore.|Dopo un mese#È tardi.|Quando le croste sono cadute#Non serve più.
+Le vescicole arrivano vicino all’occhio. Chi chiami?|L’oculista, subito#la vista è a rischio.|Il dentista#Non è il suo campo.|Nessuno#L’occhio va controllato.
+Chi dovrebbe evitare il contatto con le vescicole?|Chi è in gravidanza e non ha avuto la varicella#potrebbe prenderla.|Chi è già vaccinato#È più protetto.|Tutti i parenti, per un anno#Dura solo finché ci sono le vescicole.
+@malaria
+Febbre dopo un viaggio ai tropici. Quale esame fai subito?|Una goccia di sangue al microscopio#mostra il parassita della malaria.|Una prova di forza#Non serve.|Niente, è influenza#La malaria può uccidere in fretta.
+Come si prende la malaria?|Con la puntura di una zanzara#per questo servono zanzariera e profilassi.|Bevendo acqua fredda#No.|Stringendo la mano#Non si passa così.
+Il primo esame è negativo ma la febbre torna. Cosa fai?|Lo ripeto nelle ore successive#il parassita può non vedersi subito.|Escludo la malaria per sempre#Un solo esame non basta.|Lo mando in vacanza#Decisamente no.
+Quali segni indicano una malaria grave?|Confusione, respiro difficile e urine scure#serve la terapia in vena.|Fame e sete#Non bastano.|Prurito alle punture#È comune.
+@cortisone
+Cortisone in vena: quale effetto spieghi?|Può alzare la glicemia e disturbare il sonno#sono effetti frequenti.|Nessuno#Ha molti effetti.|Fa crescere l’altezza#No.
+A che ora si preferisce dare il cortisone?|Al mattino#segue il ritmo del corpo e disturba meno il sonno.|A mezzanotte#Tiene svegli.|È uguale a ogni ora, sempre#Il mattino di solito è meglio.
+Dopo settimane di cortisone, come si smette?|Riducendo poco alla volta#il corpo deve ricominciare a produrlo.|Di colpo#È pericoloso.|Raddoppiando l’ultima dose#Non ha senso.
+Cosa escludi prima del cortisone?|Un’infezione in corso#il cortisone abbassa le difese.|Una scottatura al mare#Raramente cambia la scelta.|La miopia#Non c’entra.
+@volto
+Metà viso è fermo. Come distingui il nervo del viso da un ictus?|Guardo la fronte e cerco debolezza a braccia e gambe#se la fronte è ferma e il resto va, di solito è il nervo.|Dal colore della pelle#Non aiuta.|Non si può distinguere#Alcuni segni aiutano molto.
+L’occhio non si chiude. Come lo proteggi?|Lacrime artificiali e benda di notte#la cornea non deve seccarsi.|Lo lascio aperto#Si rovina.|Lo sciacquo una volta al mese#È troppo poco.
+Quanto dura di solito il recupero?|Settimane o qualche mese#la maggior parte guarisce bene.|Un’ora#È troppo ottimista.|Non si guarisce mai#Quasi tutti migliorano.
+@occhi
+Prima di curare un occhio rosso, cosa misuri sempre?|La vista di ogni occhio, uno per volta#se è calata, serve l’oculista.|La pressione delle gomme#No.|Niente#La vista va sempre controllata.
+Cosa fai con le lenti a contatto?|Le faccio togliere fino alla guarigione#possono portare germi sulla cornea.|Le lascio#L’infezione peggiora.|Le lavo sotto il rubinetto#L’acqua del rubinetto porta germi.
+Quale segno in un occhio rosso è un’urgenza?|Dolore forte e vista annebbiata#può essere a rischio la vista.|Un po’ di prurito#È comune.|Una ciglia sul naso#No.
+Come metti il collirio?|Nella tasca della palpebra, senza toccare l’occhio#il flacone resta pulito.|Appoggiando il flacone all’occhio#Lo sporca e può graffiare.|Sulla fronte#Non arriva all’occhio.
+@cranio
+Quale segno dopo un trauma alla testa richiede una TAC subito?|Vomito ripetuto o sonno insolito#può esserci un’emorragia.|Un bernoccolo piccolo#Da solo non basta.|La fame#È un buon segno.
+Se chi batte la testa prende un anticoagulante, cosa cambia?|Il rischio di emorragia è più alto: TAC e osservazione#anche se sta bene.|Nulla#Il rischio è diverso.|Gli do una dose in più#È pericoloso.
+Come controlli lo stato di coscienza?|Apre gli occhi, risponde e muove a comando#è una scala uguale per tutti.|Gli chiedo se è stanco#Non basta.|Lo lascio dormire senza controlli#Potrebbe peggiorare.
+Cosa scrivi nel foglio per chi lo accompagna a casa?|I segni che devono farlo tornare subito#qualcuno deve stare con lui.|Solo il numero della cartella#Non aiuta.|Che può giocare a rugby domani#Serve riposo.
+@ictus
+Quale domanda decide la cura dell’ictus?|A che ora è stato visto bene l’ultima volta#le cure funzionano solo entro certe ore.|Cosa ha mangiato#Non è la prima.|Se è mancino#Può interessare, ma dopo.
+Perché si fa una TAC prima di sciogliere il coagulo?|Per escludere un’emorragia#i due ictus si curano in modo opposto.|Per misurare la testa#No.|Per abitudine#C’è un motivo preciso.
+Prima di dargli da bere, cosa controlli?|Che riesca a inghiottire#l’acqua può finire nei polmoni.|Che l’acqua sia fredda#Non è il punto.|Niente#La deglutizione va provata.
+Quali segni riconosce chiunque?|Bocca storta, braccio che cade, parola strana#si chiama subito il 112.|Prurito e tosse#Non sono tipici.|Fame e sete#Non sono tipici.
+Quando comincia la riabilitazione?|Prima possibile, appena è stabile#il cervello impara presto.|Dopo un anno#Si perde tempo prezioso.|Mai#Migliora molto il recupero.
+@emorragiacer
+Emorragia nel cervello: quale valore porti giù con attenzione?|La pressione#se è alta, il sangue può continuare a uscire.|La statura#No.|L’appetito#No.
+Se il paziente prende un anticoagulante, cosa fai?|Do l’antidoto adatto#il sangue deve tornare a coagulare.|Continuo la terapia#Peggiora l’emorragia.|Aspetto domani#Ogni minuto conta.
+Come tieni la testa del letto?|Sollevata di circa 30 gradi#aiuta il sangue a defluire.|Più bassa dei piedi#La pressione nella testa sale.|Non importa#Fa differenza.
+Una pupilla diventa più larga dell’altra. Cosa fai?|Chiamo subito il neurochirurgo#può esserci una compressione.|Accendo la luce#Non basta.|Lo segno per domani#È un’emergenza.
+@epilessia
+Durante una crisi convulsiva, cosa fai per primo?|Proteggo la testa e guardo l’orologio#dopo cinque minuti servono i farmaci.|Gli tengo ferme braccia e gambe#Si può fare male.|Gli metto qualcosa in bocca#Può soffocare o rompersi i denti.
+Come lo metti quando la crisi finisce?|Sul fianco#la saliva esce e respira bene.|Seduto#Può cadere.|A testa in giù#No.
+Quale valore misuri subito in chi ha una crisi?|La glicemia#se è bassa si corregge in un minuto.|Il colesterolo#Non serve ora.|L’udito#Non serve ora.
+Dopo una crisi, quale attività un adulto deve sospendere fino al parere dello specialista?|Guidare#una nuova crisi al volante è pericolosa.|Leggere#Si può fare.|Ascoltare musica#Si può fare.
+@meningite
+Quali tre segni insieme fanno pensare alla meningite?|Febbre, mal di testa forte e collo rigido#insieme sono un allarme.|Tosse, naso chiuso e starnuti#Fanno pensare a un raffreddore.|Fame, sete e sonno#No.
+Quale esame conferma la causa?|La rachicentesi#si analizza il liquido attorno al cervello.|La radiografia del torace#Guarda i polmoni.|L’elettrocardiogramma#Guarda il cuore.
+Il liquido della rachicentesi è torbido. Cosa pensi?|A un’infezione da batteri#la cura deve essere già partita.|Che è normale#Dovrebbe essere limpido come l’acqua.|Che ha bevuto latte#Non c’entra.
+Quale comfort dai a chi non sopporta la luce?|Stanza in penombra e poco rumore#allevia il mal di testa.|Una lampada forte#Peggiora.|La televisione alta#Peggiora.
+@testa
+Quale mal di testa ti fa correre?|Quello improvviso, il più forte della vita#può essere un’emorragia.|Quello che ha da anni, sempre uguale#Va curato, ma non è lo stesso allarme.|Quello dopo una notte in bianco#Di solito passa.
+Quale domanda fai a chi prende spesso antidolorifici per la testa?|Quanti giorni al mese li prende#troppi possono causare altro mal di testa.|Di che colore sono#Non serve.|Se gli piacciono#Non serve.
+Cosa chiedi di scrivere a casa?|Un diario con giorni, durata e cause#aiuta a scegliere la prevenzione.|Una poesia#Bella, ma non basta.|Niente#Il diario è molto utile.
+Quale segno, insieme al mal di testa, chiede un esame subito?|Vista che cala, debolezza o febbre#può esserci una causa seria.|Un po’ di fame#No.|Le mani fredde#Da sole no.
+@equilibrio
+Gira tutto quando si volta nel letto. Quale causa è probabile?|Piccoli cristalli fuori posto nell’orecchio#si rimettono a posto con una manovra.|Un letto troppo morbido#No.|Un dente cariato#No.
+Quale segno insieme alla vertigine fa pensare al cervello?|Non riesce a stare in piedi o vede doppio#serve un esame urgente.|La nausea#È comune anche con l’orecchio.|Il fastidio per la luce#Da solo non basta.
+Quando fa la manovra, la stanza gira di nuovo. Cosa gli dici?|Che è previsto e passa in meno di un minuto#così non si spaventa.|Che ho sbagliato tutto#Non è vero.|Di alzarsi subito#Può cadere.
+Perché i farmaci contro la vertigine si danno per pochi giorni?|Perché rallentano il recupero del cervello#serve muoversi presto.|Perché sono amari#Non è il motivo.|Si danno per anni#Non conviene.
+@forza
+La debolezza colpisce anche il respiro. Cosa misuri?|Quanta aria riesce a muovere#cala prima della saturazione.|Solo la saturazione#Scende tardi.|Il peso#Non aiuta qui.
+Fa fatica a inghiottire. Cosa cambi?|Sospendo cibo e acqua per bocca finché lo valuto#può soffocare.|Gli do bocconi più grandi#È pericoloso.|Niente#Il rischio è reale.
+Come previeni i danni da immobilità?|Cambio posizione spesso e faccio fisioterapia#pelle, polmoni e vene ringraziano.|Lo lascio fermo#Vengono piaghe e coaguli.|Lo faccio correre#Non può.
+È sveglio ma non può muoversi. Cosa non dimentichi?|Di parlargli e spiegare tutto#sente e capisce.|Di spegnere la luce per sempre#Ha bisogno del giorno e della notte.|Di parlare di lui come se non ci fosse#Sente ogni parola.
+@parkinson
+Il paziente prende farmaci per il Parkinson. Quando li dai?|Sempre agli orari esatti#un ritardo può bloccarlo.|Quando passa il carrello#Può essere tardi.|Solo se trema#Vanno dati regolarmente.
+Ha nausea. Quale attenzione serve?|Alcuni antinausea peggiorano il Parkinson#si sceglie un farmaco adatto.|Nessuna, sono tutti uguali#Non è vero.|Sospendo tutto#Si blocca.
+Si ferma davanti alla porta e non riesce a partire. Come lo aiuti?|Con un ritmo o una linea da superare#il cervello trova un’altra strada.|Lo spingo#Può cadere.|Lo sgrido#Non lo fa apposta.
+Quale rischio previeni in reparto?|Le cadute#luce, scarpe chiuse e aiuto per alzarsi.|L’abbronzatura#No.|La noia, e basta#Conta, ma prima la sicurezza.
+@vitaminab1
+Quale vitamina dai prima dello zucchero a chi beve molto alcol e non mangia?|La B1#senza, il glucosio può danneggiare il cervello.|La C#Non è quella che manca di più.|Nessuna#La B1 è essenziale.
+Confusione, occhi che si muovono male e passo incerto. A cosa pensi?|A una carenza di vitamina B1#si cura subito, senza aspettare esami.|Solo all’alcol#È l’errore più comune.|Alla vecchiaia#No.
+Perché la dai in vena e non in compresse?|Perché l’intestino la assorbe male#serve in fretta e in dose alta.|Perché le compresse sono finite#No.|Per il gusto#No.
+Cosa offri quando sta meglio?|Un aiuto per smettere di bere#cura la causa.|Un brindisi#Decisamente no.|Niente#La ricaduta è probabile.
+@memoria
+Ripete sempre la stessa domanda. Come rispondi?|Con calma, ogni volta#non lo fa apposta.|Lo sgrido#Si spaventa.|Non rispondo#Si agita di più.
+Cosa devi escludere quando la memoria si blocca all’improvviso?|Ictus, crisi epilettica, trauma e glicemia bassa#sono cause da curare subito.|La pigrizia#No.|Un film noioso#No.
+Chi può raccontarti meglio cosa è successo?|Chi era con lui#lui non ha memoria di quelle ore.|Lui da solo#Non se lo ricorda.|Nessuno#Un testimone è prezioso.
+Cosa dici alla famiglia di un’amnesia transitoria?|Che di solito passa in un giorno#resterà solo un vuoto di qualche ora.|Che perderà tutto#Non è vero.|Che finge#Non è vero.
+@pressione
+La pressione è altissima e soffrono gli organi. Quanto in fretta la abbassi?|Poco per volta, con controllo continuo#un calo brusco toglie sangue al cervello.|A valori normali in cinque minuti#È pericoloso.|Tra una settimana#Gli organi soffrono adesso.
+Come misuri bene la pressione?|Seduto, a riposo, braccio all’altezza del cuore#il valore è affidabile.|Mentre parla e cammina#Risulta più alta.|Sopra il cappotto#Il valore è sbagliato.
+Quali organi controlli quando la pressione è troppo alta?|Cervello, cuore, reni e occhi#sono i primi a soffrire.|Solo i piedi#No.|Nessuno#Bisogna cercare i danni.
+Perché ha smesso la terapia? Come lo chiedi?|Senza giudicare: effetti, costo o dimenticanze#così si trova una soluzione.|Con un rimprovero#Non dirà la verità.|Non lo chiedo#Ricapiterà.
+@dissezione
+Dolore al petto come uno strappo, che va alla schiena. Cosa confronti?|La pressione nelle due braccia#una differenza fa pensare all’aorta.|Le due orecchie#No.|I due piedi, a occhio#Non basta.
+Quale esame mostra la parete dell’aorta?|La TAC con contrasto#si vede il punto dello strappo.|La radiografia del polso#No.|L’esame delle urine#No.
+Quale farmaco può essere pericoloso prima della TAC?|Quello che scioglie i coaguli#con l’aorta lacerata fa sanguinare.|L’ossigeno#Si può dare se serve.|L’antidolorifico#Il dolore va tolto.
+Cosa abbassi per proteggere l’aorta?|Battito e pressione#così lo strappo non si allunga.|La temperatura della stanza#No.|Il volume del monitor#No.
+@petto
+Dolore al petto: quale esame entro dieci minuti?|L’elettrocardiogramma#mostra se una coronaria si è chiusa.|La TAC della testa#Non è la prima.|L’esame della vista#No.
+La troponina è normale appena arrivato. Basta?|No, si ripete dopo qualche ora#può salire più tardi.|Sì, sempre#All’inizio può essere normale.|Non si misura#È un esame importante.
+Se il dolore cambia con il respiro e la posizione, a cosa pensi?|A pericardio, pleura o muscoli#ma il cuore va controllato comunque.|A niente#Va spiegato.|All’infarto, di sicuro#È meno tipico.
+Quali disturbi, oltre al dolore, possono indicare un infarto?|Fiato corto, sudore freddo e nausea#a volte il dolore è poco.|Prurito#No.|Vista più acuta#No.
+@cuorecasa
+Cosa consigli a chi sviene quando sta in piedi a lungo?|Sdraiarsi appena sente i primi segni#le gambe alzate aiutano.|Restare in piedi e resistere#Può cadere e farsi male.|Correre#No.
+Quale svenimento preoccupa di più?|Quello durante uno sforzo#il cuore può avere un problema.|Quello davanti a un ago#Di solito è innocuo.|Quello in una stanza calda e affollata#È spesso innocuo.
+Quale domanda fai sulla famiglia?|Se ci sono state morti improvvise da giovani#alcune malattie del cuore si ereditano.|Che lavoro fanno#Non è la prima.|Quanti sono#Non serve.
+Come registri un battito strano che va e viene?|Con un piccolo registratore da portare a casa#l’elettrocardiogramma dura solo pochi secondi.|Con una foto#Non mostra il ritmo.|Non si può#Si può, con l’Holter.
+@ritmofarmaci
+Il cuore batte troppo piano. Quale lista controlli?|I farmaci che rallentano il battito#a volte basta sospenderli.|La lista della spesa#No.|I numeri di telefono#No.
+Un farmaco si accumula nel sangue. Quale organo controlli?|I reni#se funzionano poco, il farmaco resta.|La pelle#Non lo elimina.|Le orecchie#No.
+Battito lento e pressione bassa: cosa tieni pronto?|Atropina e placche per stimolare il cuore#se peggiora si agisce subito.|Un diuretico#Abbassa ancora la pressione.|Niente#Può peggiorare in un attimo.
+Cosa colleghi sempre a chi ha un’aritmia?|Il monitor#ogni cambio di ritmo si vede subito.|La radio#No.|Nulla, basta il polso#Il monitor avvisa prima.
+@cuoreinf
+Il cuore è infiammato dopo un’infezione. Cosa vieti per qualche mese?|Lo sport intenso#può scatenare aritmie.|Leggere#Si può fare.|Mangiare frutta#Si può fare.
+Quale esame del sangue mostra il danno al cuore?|La troponina#esce dalle cellule del cuore.|La vitamina D#No.|La lipasi#Riguarda il pancreas.
+Il muscolo del cuore è debole ma le coronarie sono libere. Cosa segui?|L’ecocardiogramma nei giorni dopo#spesso la forza torna.|Solo il peso#Utile, ma non basta.|Niente#Va seguito.
+@valvole
+Chi ha una valvola artificiale cosa prende, spesso per tutta la vita?|Un anticoagulante, con controlli regolari#sulla valvola possono formarsi coaguli.|Un antibiotico ogni giorno#Non è la regola.|Nulla#Il rischio di coaguli resta.
+Febbre in chi ha una valvola malata. Quale esame ripeti più volte?|Le emocolture#cercano i germi nel sangue.|L’esame della vista#No.|Il test di gravidanza#Non risponde a questa domanda.
+Prima di una cura del dente, cosa valuti?|Se serve un antibiotico di protezione#alcuni germi della bocca raggiungono il cuore.|Il colore dei denti#No.|Niente#Per alcune valvole è importante.
+Senti un soffio nuovo sul cuore. Cosa chiedi?|Un ecocardiogramma#mostra se la valvola perde o si è rotta.|Una TAC del piede#No.|Nulla#Un soffio nuovo va spiegato.
+@arto
+Gamba fredda, pallida e senza polso. Quanto tempo hai?|Poche ore#poi muscoli e nervi si danneggiano.|Una settimana#È troppo.|Tutto il tempo che serve#No, è un’urgenza.
+Come cerchi il polso che non senti con le dita?|Con il Doppler#fa sentire il flusso.|Con il termometro#Non sente il flusso.|Con la lente#No.
+Come tieni la gamba senza sangue?|Ferma, protetta e non scaldata con borse calde#la pelle si ustiona senza accorgersene.|Vicino a una stufa#Si ustiona.|Massaggiata con forza#Può fare danni.
+Da dove parte spesso il coagulo che chiude l’arteria?|Dal cuore, se batte in modo irregolare#si cerca una fibrillazione.|Dallo stomaco#No.|Dall’orecchio#No.
+@dolore
+Il dolore era 8 e dopo la cura è 3. Cosa fai?|Lo scrivo e lo ricontrollo più tardi#così la cura resta giusta.|Raddoppio la dose#Può essere troppa.|Non chiedo più#Può tornare.
+Con un antidolorifico forte, cosa controlli?|Respiro e sonnolenza#sono i primi segni di una dose eccessiva.|Il colore degli occhi#Non cambia.|Niente#Il respiro può rallentare.
+Prima di un antinfiammatorio, cosa chiedi?|Se ha avuto ulcere, problemi ai reni o allergie#in quei casi si cambia farmaco.|Che squadra tifa#Simpatico, ma non serve.|Nulla#Può far sanguinare lo stomaco.
+Come alterni ghiaccio e pelle?|Con un panno in mezzo, per 15 minuti#il ghiaccio diretto ustiona.|Ghiaccio diretto per ore#Rovina la pelle.|Solo di notte#Non c’è motivo.
+@schiena
+Quale segno insieme al mal di schiena è un’urgenza?|Non sente la zona tra le gambe o non riesce a urinare#i nervi sono compressi.|Dolore quando si piega#È comune.|Schiena rigida al mattino#Da sola non è urgente.
+Mal di schiena senza segni gravi. Cosa consigli?|Muoversi appena possibile#il letto a lungo peggiora.|Un mese a letto#I muscoli si indeboliscono.|Sollevare pesi domani#È troppo presto.
+Quando serve una risonanza?|Se ci sono debolezza, febbre, trauma o dolore che non passa#altrimenti spesso non cambia la cura.|Sempre, il primo giorno#Di solito non serve.|Mai#In alcuni casi è essenziale.
+Come solleva un peso senza farsi male?|Piega le ginocchia e tiene il peso vicino#lavorano le gambe.|Piega la schiena in avanti#La schiena si sforza.|Lo tira di scatto#È il modo peggiore.
+@trauma
+Come decidi se serve una radiografia alla caviglia?|Premo sui punti dell’osso e guardo se cammina#sono regole precise.|La faccio sempre#A volte non serve.|Chiedo al paziente di decidere#Tocca a te valutare.
+Fa male respirare dopo un colpo alle costole. Perché curi bene il dolore?|Così respira a fondo ed evita la polmonite#i respiri piccoli chiudono i polmoni.|Perché dorma e basta#È utile, ma c’è di più.|Non lo curo#Respira peggio.
+Quale segno dopo un colpo di frusta chiede altri esami?|Formicolio o debolezza a un braccio#può essere coinvolto un nervo.|Collo un po’ rigido#È comune.|Stanchezza#Da sola no.
+Come tieni un arto appena ferito?|Sollevato e a riposo#il gonfiore cala.|Verso il basso#Si gonfia di più.|In movimento forzato#Peggiora.
+@dente
+Un ascesso al dente gonfia il collo. Quale segno ti fa correre?|Fatica a inghiottire o a respirare#la gola può chiudersi.|Il dente è giallo#Non è urgente.|Il dolore passa#Può succedere, ma non basta.
+Basta l’antibiotico per un ascesso dentale?|No, serve anche il dentista che svuota e cura#la causa resta nel dente.|Sì, sempre#Tornerà.|Basta il ghiaccio#Aiuta solo il dolore.
+Come si tiene un dente caduto intero, prima del dentista?|Nel latte o nella saliva, senza toccare la radice#si può provare a rimetterlo.|Avvolto nella carta asciutta#La radice si secca.|Nella spazzatura#Forse si può salvare.
+@unghia
+Il dito schiacciato pulsa sotto l’unghia. Perché?|Il sangue è chiuso e preme#un forellino lo fa uscire.|L’unghia cresce#Non così in fretta.|È un’infezione, di sicuro#È troppo presto.
+Prima di forare l’unghia, cosa controlli?|Che il dito si muova e l’osso non sia rotto male#a volte serve una radiografia.|Il colore dello smalto#No.|Niente#Il dito va valutato.
+L’unghia cadrà. Cosa dici al paziente?|Che di solito ricresce in alcuni mesi#così non si spaventa.|Che non tornerà mai#Di solito ricresce.|Di incollarla#No.
+@gotta
+Quale sostanza forma i cristalli della gotta?|L’acido urico#si deposita nelle articolazioni.|Lo zucchero#È il diabete.|Il calcio delle ossa#È un’altra malattia.
+Come confermi che è gotta e non un’infezione?|Analizzo il liquido dell’articolazione#si vedono cristalli o germi.|Guardo il colore#Sono rosse tutte e due.|Aspetto un mese#Un’infezione rovina l’articolazione.
+Quali cibi e bevande possono scatenare un attacco?|Alcol, frattaglie e frutti di mare#alzano l’acido urico.|Acqua e verdura#Di solito vanno bene.|Pane#Non è il responsabile.
+Quando si parla di farmaci che abbassano l’acido urico?|Se gli attacchi si ripetono#servono a prevenirli.|Mai#In molti casi aiutano.|Solo in estate#No.
+@urine
+Perché un calcolo e una febbre insieme sono un’urgenza?|L’urina infetta è bloccata#va fatta defluire in fretta.|Perché fa più male#Il dolore non è il rischio maggiore.|Non lo sono#Possono portare a una sepsi.
+Quale esame semplice conferma un’infezione delle urine?|L’esame delle urine con la coltura#dice quale germe c’è.|La radiografia del torace#No.|L’esame dell’udito#No.
+Come si raccoglie bene l’urina per l’esame?|Dopo essersi lavati, scartando il primo getto#si evitano i germi della pelle.|Dal primo getto, senza lavarsi#Il risultato può essere falsato.|Il giorno prima, senza frigo#I germi crescono nel vasetto.
+Quale segno indica che l’infezione è salita ai reni?|Febbre e dolore al fianco#non è più solo vescica.|Bruciore#È tipico della vescica.|Bisogno di andare spesso in bagno#È tipico della vescica.
+@gola
+Tonsille con placche. Come sai se è streptococco?|Con un tampone rapido#molte sono da virus.|Dal colore delle placche#Non basta.|Non si può sapere#Il tampone lo dice.
+Perché si cura lo streptococco con l’antibiotico fino in fondo?|Per evitare complicanze e ricadute#alcune colpiscono cuore e reni.|Per abitudine#C’è un motivo.|Si può smettere dopo un giorno#È troppo presto.
+Quale segno in un mal di gola è un’urgenza?|Non apre la bocca, perde saliva o respira male#può esserci un ascesso.|La voce bassa#È comune.|La tosse#È comune.
+Quale farmaco non serve contro un mal di gola da virus?|L’antibiotico#non agisce sui virus.|L’antidolorifico#Può aiutare.|L’acqua#Aiuta sempre.
+@animali
+Un’ape lascia il pungiglione. Come lo togli?|Subito, raschiando via con un bordo rigido#meno resta, meno veleno entra.|Lo lascio lì#Continua a spingere veleno.|Con la bocca#No.
+Morso di vipera: cosa fai con l’arto?|Lo tengo fermo e tolgo anelli e orologi#il gonfiore sale e il veleno si muove meno.|Lo incido e succhio#È inutile e pericoloso.|Stringo un laccio fortissimo#Può far perdere l’arto.
+Tentacoli di medusa sulla pelle. Con cosa sciacqui?|Con acqua di mare, senza strofinare#l’acqua dolce può far scoppiare altre cellule urticanti.|Con acqua dolce fredda#Può peggiorare.|Con la sabbia, sfregando#Libera altro veleno.
+Dopo una puntura, quale segno non è solo della pelle?|Respiro difficile o svenimento#è un’allergia grave.|Un pomfo rosso#È la reazione locale.|Il prurito#È comune.
+@caldo
+Il corpo è a 41 gradi e la persona è confusa. Cosa fai prima di tutto?|La raffreddo subito, con acqua e aria#i minuti a quella temperatura fanno danni.|Do un antipiretico e aspetto#Qui non funziona.|La copro#Si scalda ancora.
+Quando fermi il raffreddamento?|Verso i 38,5 gradi#così non scende troppo.|Quando trema dal freddo#È troppo tardi.|A 30 gradi#È pericoloso.
+Chi rischia di più con il caldo?|Anziani, bambini piccoli e chi lavora al sole#si raffreddano peggio.|Chi nuota#Di solito rischia meno.|Nessuno in città#In città il caldo è spesso peggiore.
+Quale esame controlli dopo un forte surriscaldamento?|Sali, reni e muscoli#il calore li danneggia.|La vista#Non è la prima.|Il colesterolo#No.
+@scottature
+Prima cura di una scottatura?|Acqua fresca corrente per 20 minuti#ferma il calore e calma il dolore.|Ghiaccio diretto#Danneggia ancora la pelle.|Olio o dentifricio#Trattengono il calore e sporcano.
+Come calcoli quanta pelle è ustionata?|Con una mappa del corpo; il palmo del paziente vale circa l’1%#guida i liquidi da dare.|A occhio, dicendo «tanta»#Serve un numero.|Pesandolo#Il peso serve, ma non misura la pelle.
+La pelle è scottata su gran parte del corpo. Quale rischio nascosto c’è?|Perde liquidi e può disidratarsi#vanno reintegrati.|Si abbronza troppo#Non è il pericolo.|Nessuno#Può servire il ricovero.
+@freddo
+Una persona è a 29 gradi. Come la muovi?|Con delicatezza, in orizzontale#il cuore freddo si irrita facilmente.|La faccio camminare#Può scatenare un’aritmia.|La strofino con forza#Fa danni.
+Come la riscaldi?|Dal centro: aria calda, liquidi caldi in vena#braccia e gambe dopo.|Con acqua bollente sulle mani#Ustiona e porta sangue freddo al cuore.|Con un bicchiere di grappa#L’alcol fa perdere calore.
+Non senti il polso in una persona gelata. Quando ti arrendi?|Non prima di averla riscaldata#a volte il cuore riparte.|Subito#Può essere ancora viva.|Dopo un minuto#Il controllo va fatto più a lungo.
+Quale errore fa il termometro normale?|Non segna le temperature molto basse#serve una sonda adatta.|Segna troppo alto#Il problema è l’altro estremo.|Nessuno#Sotto una certa soglia si ferma.
+@panico
+Respira in fretta e formicolano le mani. Come lo aiuti?|Lo guido a espirare piano, con voce calma#il formicolio passa.|Gli dico di smetterla#Si agita di più.|Lo lascio solo#Ha più paura.
+Prima di dire «è panico», cosa fai?|Escludo cuore, polmoni e glicemia#i sintomi si somigliano.|Nulla, si vede subito#Si rischia di sbagliare.|Chiedo ai colleghi di votare#Servono visita ed esami.
+Quanto dura di solito un attacco?|Pochi minuti, raramente più di mezz’ora#saperlo aiuta a superarlo.|Una settimana#No.|Non finisce#Finisce sempre.
+Cosa proponi per il futuro?|Un percorso con uno psicologo o uno psichiatra#funziona bene.|Di non uscire più#Peggiora la paura.|Niente#Può essere aiutato.
+@arresto
+Il cuore è ripartito ma non si sveglia. Cosa previeni nelle prime ore?|La febbre#danneggia ancora il cervello.|Il sonno#È in coma, va seguito.|La fame#Viene dopo.
+Quanto ossigeno dai dopo la ripresa?|Quello giusto: né poco né troppo#anche l’eccesso fa danni.|Sempre il massimo#Troppo può nuocere.|Nessuno#Serve.
+Perché chiedi subito un elettrocardiogramma?|Per cercare un infarto da trattare#spesso è la causa.|Per la cartella#C’è un motivo più urgente.|Non serve#È essenziale.
+Quando si può dire come andrà il cervello?|Dopo alcuni giorni, con più esami insieme#prima si può sbagliare.|Dopo cinque minuti#È troppo presto.|Da una foto#No.
+@shock
+Pelle fredda, polso veloce e pressione bassa. Cosa significa?|Agli organi arriva poco sangue#è uno shock.|Che ha freddo#La pressione dice altro.|Che è emozionato#No.
+Perde molto sangue. Cosa dai, oltre ai liquidi?|Sangue, plasma e piastrine#i soli liquidi diluiscono.|Solo acqua e sale, a litri#Il sangue non coagula più.|Un diuretico#Peggiora.
+Mentre arriva il sangue, cosa fai?|Cerco il punto che sanguina e lo fermo#senza questo il resto non basta.|Aspetto#Ogni minuto conta.|Compilo la cartella#Dopo.
+Perché tieni al caldo chi sanguina?|Perché il sangue freddo non coagula bene#una coperta è già una cura.|Per educazione#C’è di più.|Meglio raffreddarlo#Peggiora l’emorragia.
+@parassimp
+Un paziente è coperto di pesticida. Cosa fai prima di toccarlo?|Metto le protezioni e gli tolgo i vestiti#il veleno passa dalla pelle.|Lo abbraccio#Mi contamino.|Lo visito subito a mani nude#Rischio anch’io.
+Saliva, lacrime e pupille piccolissime. Quale antidoto prepari?|L’atropina#asciuga i polmoni e aiuta il respiro.|L’insulina#No.|Il ferro#No.
+@oppio
+Pupille a spillo e respiro lentissimo. Quale antidoto?|Il naloxone#risveglia il respiro in pochi minuti.|L’insulina#No.|Un caffè#No.
+Dopo il naloxone si sveglia. Può andare via?|No, l’effetto può finire prima della sostanza#va tenuto in osservazione.|Sì, è guarito#Può smettere di respirare di nuovo.|Sì, con un’altra dose in tasca#Prima va osservato.
+In attesa dell’antidoto, cosa fai?|Aiuto il respiro con maschera e pallone#è la mancanza di aria che uccide.|Lo scuoto forte#Non basta.|Aspetto#No.
+@alcol
+Una persona ubriaca dorme profondamente. Come la metti?|Sul fianco, controllando il respiro#se vomita non soffoca.|Sulla schiena#Può soffocare.|Sotto una doccia fredda#Può cadere e raffreddarsi.
+Quale esame non dimentichi in chi ha bevuto molto?|La glicemia#l’alcol può farla scendere.|La vista#Non ora.|L’udito#Non ora.
+Quale errore eviti con una persona ubriaca e confusa?|Dare tutta la colpa all’alcol#può esserci un trauma alla testa.|Misurare la temperatura#Va fatto.|Parlarle con calma#Va fatto.
+@corrosivi
+Ha bevuto un prodotto per pulire. Cosa eviti?|Di farlo vomitare#brucerebbe la gola una seconda volta.|Di chiamare il Centro antiveleni#Va chiamato.|Di guardare l’etichetta#Va guardata.
+Quali segni indicano un’ustione della gola?|Saliva che cola, voce rauca e dolore#serve l’endoscopia.|Tosse di stagione#No.|Fame#No.
+Come si evita a casa?|Prodotti in alto e mai in bottiglie di bibite#è l’errore più frequente.|Spiegandolo una volta sola#Non basta.|Non si può evitare#Si può.
+@tetano
+Da dove entra il tetano?|Da ferite sporche di terra o ruggine#anche piccole.|Dall’acqua del mare#Non è la via tipica.|Dal cibo#Il botulismo, non il tetano.
+Quale stimolo eviti a chi ha il tetano?|Rumori e luci forti#scatenano spasmi dolorosi.|La musica bassa#Non è il problema.|Le visite silenziose#Vanno bene.
+Come si previene?|Con il vaccino e i richiami#protegge per anni.|Con le vitamine#No.|Evitando il freddo#No.
+@midollo
+Sospetti una lesione al collo. Come lo sposti?|In blocco, con testa e collo allineati#il midollo non deve muoversi.|Sollevandolo per le spalle#Il collo si piega.|Lo faccio sedere#È pericoloso.
+Quale funzione, oltre a gambe e braccia, controlli?|Respiro e pressione#il midollo del collo comanda anche quelli.|Il gusto#No.|L’olfatto#No.
+Perché metti un catetere vescicale?|Perché la vescica non si svuota da sola#si evita che si riempia troppo.|Per comodità#C’è un motivo medico.|Non serve#Di solito serve.
+@ipermaligna
+Durante l’anestesia la temperatura sale di colpo e i muscoli sono rigidi. Cosa fai?|Fermo i gas dell’anestesia e do il dantrolene#è l’antidoto.|Apro la finestra#Non basta.|Aumento l’anestetico#È la causa.
+Cosa dici alla famiglia dopo?|Che può essere ereditario e va segnalato#anche i parenti devono avvisare l’anestesista.|Niente#Potrebbe capitare a loro.|Che non succederà più, di sicuro#Va evitato quel tipo di farmaci.
+@stomaco
+Dolore in alto alla pancia dopo un pasto. Quale controllo fai comunque?|Un elettrocardiogramma, se ha fattori di rischio#a volte è il cuore.|Nessuno#Può ingannare.|La vista#No.
+Quale consiglio previene l’indigestione?|Pasti piccoli, lenti, senza sdraiarsi subito#lo stomaco lavora meglio.|Mangiare in fretta#Peggiora.|Saltare i pasti e poi abbuffarsi#Peggiora.
+Quale segno chiede un esame dello stomaco?|Perdita di peso, vomito con sangue o feci nere#vanno spiegati.|Un rutto#È comune.|La fame#È normale.
+@stitichezza
+Cosa previene la stitichezza in un anziano a letto?|Acqua, fibre e movimento#e un controllo dei farmaci.|Stare fermo#Peggiora.|Bere poco#Peggiora.
+Diarrea in chi non va in bagno da giorni. Cosa sospetti?|Feci dure che bloccano, e liquido che passa attorno#va visitato.|Che è guarito#È un falso segnale.|Un virus, di sicuro#Prima si controlla.
+Quali farmaci bloccano spesso l’intestino?|Gli antidolorifici oppioidi#si dà insieme un lassativo.|Le vitamine#Di rado.|Gli antibiotici#Più spesso danno diarrea.
+Quale segno ti fa chiamare il chirurgo?|Pancia gonfia e dura, vomito, nessuna aria#può essere un’occlusione.|Un crampo leggero#È comune.|Voglia di mangiare#È un buon segno.
+@intestinoinf
+L’intestino è molto infiammato. Quale farmaco eviti?|Quello che blocca la diarrea#il colon può dilatarsi.|I liquidi in vena#Servono.|Il cortisone#Può essere la cura.
+Diarrea dopo giorni di antibiotici. Cosa cerchi?|Il germe Clostridioides difficile nelle feci#è una complicanza nota.|Un’allergia al letto#No.|Niente#Può essere grave.
+Il gel per le mani basta contro il Clostridioides difficile?|No, servono acqua e sapone#le sue spore resistono all’alcol.|Sì, sempre#Le spore restano.|Non serve pulirsi#È il modo in cui si diffonde.
+La pancia diventa gonfia e il dolore aumenta. Cosa chiedi?|Una radiografia e il parere del chirurgo#il colon può essere in pericolo.|Un pranzo abbondante#No.|Un massaggio#No.
+@biliare
+Febbre, pelle gialla e dolore a destra. Cosa significa?|Le vie biliari sono bloccate e infette#serve liberarle in fretta.|Un colpo d’aria#No.|Un’abbronzatura#No.
+Quale procedura toglie il calcolo dal dotto?|L’endoscopia delle vie biliari#si passa dalla bocca, senza tagli.|Un clistere#No.|Un massaggio alla pancia#No.
+Dopo aver liberato il dotto, cosa resta da programmare?|Togliere la colecisti#fabbrica altri calcoli.|Niente#Può ricapitare.|Togliere l’appendice#Non è la causa.
+@osso
+Un’infezione dell’osso: quanto dura l’antibiotico?|Settimane#nell’osso il farmaco arriva poco.|Un giorno#Non basta.|Finché passa il dolore#Il dolore passa prima dell’infezione.
+Quale esame vede presto l’infezione dell’osso?|La risonanza#la radiografia cambia solo dopo.|La radiografia del primo giorno#Può sembrare normale.|L’esame della vista#No.
+In chi ha l’osteoporosi, cosa previene altre fratture?|Farmaci per l’osso, calcio, vitamina D e movimento#e una casa senza ostacoli.|Stare a letto#L’osso si indebolisce.|Evitare il sole per sempre#Il sole aiuta la vitamina D.
+@anca
+Un bambino zoppica dopo un raffreddore, senza febbre. Cosa pensi?|A un’infiammazione passeggera dell’anca#passa in pochi giorni con il riposo.|A un capriccio#Va visitato.|A una frattura, di sicuro#Senza trauma è improbabile.
+Quale segno fa temere un’infezione dell’anca?|Febbre e gamba che non riesce a muovere#va svuotata in fretta.|Zoppica solo al mattino#È meno allarmante.|Vuole giocare#È un buon segno.
+@ernia
+Un’ernia di un bambino è dura e non rientra. Cosa temi?|Che l’intestino resti senza sangue#va fatta rientrare o operata in fretta.|Niente, sparirà#È un’urgenza.|Un livido#No.
+Come aiuti l’ernia a rientrare?|Calmo il bambino, tolgo il dolore e premo piano#se piange, la pancia spinge.|Spingo forte mentre piange#Può fare danni.|Lo faccio saltare#No.
+Dopo che l’ernia è rientrata, cosa si programma?|L’intervento, entro pochi giorni#può uscire di nuovo.|Nulla#Ricapita spesso.|Una fascia stretta per anni#Non cura.
+@piloro
+Un neonato vomita a getto dopo ogni pasto e ha sempre fame. Cosa cerchi?|Un piloro troppo stretto, con l’ecografia#il latte non passa.|Un latte troppo freddo#Non spiega il getto.|Un dentino#È troppo presto.
+Prima di operare il piloro, cosa correggi?|Liquidi e sali#l’operazione può aspettare qualche ora, i sali no.|Il peso#Non si corregge in un giorno.|Niente, si corre in sala#Senza i sali giusti l’anestesia è rischiosa.
+@metanolo
+Ha bevuto alcol fatto in casa e vede come nella nebbia. A cosa pensi?|Al metanolo, che danneggia gli occhi#serve l’antidoto in fretta.|A una normale sbornia#La vista annebbiata è un allarme.|Alla miopia#Non arriva in un giorno.
+Quale cura toglie il metanolo dal sangue nei casi gravi?|La dialisi#elimina la sostanza e i suoi residui.|Il caffè#No.|Una corsa#No.
+@funghi
+Ha mangiato funghi raccolti da solo. Cosa chiedi di conservare?|I resti dei funghi, anche cotti#un esperto li riconosce.|Il cestino#Meglio i funghi.|Niente#Aiutano la diagnosi.
+Il vomito comincia dopo più di sei ore. Perché è un brutto segno?|I funghi più velenosi danno sintomi tardi#possono distruggere il fegato.|Vuol dire che è leggero#È il contrario.|È stata la pasta#Prima si escludono i funghi.
+@paracetamolo
+Quanto paracetamolo ha preso e a che ora: perché lo chiedi?|Il livello nel sangue si legge in base alle ore passate#decide se serve l’antidoto.|Per curiosità#Decide la cura.|Non serve#È fondamentale.
+Sta bene, ma la dose era alta. Può tornare a casa?|No, il danno al fegato arriva dopo uno o due giorni#va seguito.|Sì, sta bene#I sintomi arrivano tardi.|Sì, con altro paracetamolo#Peggiorerebbe.
+@botulino
+Vista doppia dopo aver mangiato conserve fatte in casa. A cosa pensi?|Al botulismo#serve l’antitossina prima possibile.|Agli occhiali sporchi#No.|A un raffreddore#No.
+Chi altro va cercato?|Chi ha mangiato la stessa conserva#potrebbe ammalarsi nelle prossime ore.|Nessuno#Altri sono a rischio.|Chi l’ha venduto il vasetto vuoto#Non è la priorità.
+`);
+
+  // argomenti di ogni terapia
+  const CASI = {}; `
+preeclampsia hellp eclampsia:preeclampsia
+pelvica mastite endometrite:antibiotico
+pretermine iperemesi colestasi:gravidanza
+pielograv:gravidanza urine
+diabetegest:diabetegrav gravidanza
+aborto:perdite
+ohss:ohss liquidi
+bronchiolite asma laringite:respbimbo
+pertosse:respbimbo isolamento
+polmonitebimbo:respbimbo febbrebimbo
+febbrile:febbrebimbo epilessia
+scarlattina otite kawasaki:febbrebimbo bimbo
+pielonefrite:febbrebimbo urine
+orbitaria:febbrebimbo occhi
+disidratazione:liquidi bimbo
+porpora nefrosica:reni bimbo
+chetoacidosi diabetebimbo iperosmolare:diabete
+sinovite:anca bimbo
+erniabimbo:ernia bimbo
+pilorica:piloro liquidi
+ittero sepsineo:neonato
+arachidi anafilassi orticaria:allergia
+vespa:animali allergia
+medusa vipera:animali
+piastrine emolitica megaloblastica:sangue
+drepano:falciforme bimbo
+cranicobimbo:cranio bimbo
+cranico:cranio
+polmonite legionella:polmoni antibiotico
+influenza tubercolosi:polmoni isolamento
+scompenso edema:scompenso
+cardiogeno:scompenso petto
+mitralica:scompenso valvole
+takotsubo miocardite:cuoreinf petto
+urosepsi:sepsi urine
+settico neutropenia:sepsi antibiotico
+meningococcemia:sepsi meningite
+ascite:fegato sepsi
+colangite:biliare sepsi
+pancreatite:pancreas biliare
+panecrotica:pancreas sepsi
+embolia trombosi emboliamassiva:coaguli
+bpco:bpco
+renale:potassio reni
+rabdo crush:renimuscoli
+ipokaliemia torsionepunta:potassiobasso
+encefalopatia epatite:fegato
+gotta:gotta dolore
+tireotossica mixedema addison:ormoni
+iponatriemia:sodio
+ipercalcemia:calcio
+zoster:zoster
+cellulite:pelle antibiotico
+osteomielite:osso antibiotico
+difficile:intestinoinf
+rettocolite:intestinoinf cortisone
+tossinfezione:pancia liquidi
+indigestione:stomaco pancia
+fecaloma:stitichezza
+malaria:malaria
+arterite sclerosi mielite:cortisone
+ottica:cortisone occhi
+bell:volto cortisone
+ipertensiva:pressione
+dissezione:dissezione
+monossido:fumo ossigeno
+cianuro:fumo veleni
+decompressione:ossigeno
+oppioidi:oppio veleni
+organofosfati:parassimp veleni
+metanolo:metanolo veleni
+botulismo:botulino forza
+funghi:funghi veleni fegato
+paracetamolo:paracetamolo veleni
+alcol:alcol glicemia
+candeggina:corrosivi veleni
+arresto:arresto
+emorragico:shock
+ipotermia:freddo
+calore:caldo
+ipertermiamaligna:ipermaligna caldo
+solare:scottature dolore
+tetano:tetano forza
+midollare:midollo forza
+barre miastenica:forza
+pericardite vasospastica:petto
+endocardite:valvole antibiotico
+protesiostruita:valvole coaguli
+artoischemico:arto coaguli
+bavfarmaci digitale:ritmofarmaci
+ipertrofica sincope extrasistoli:cuorecasa
+ictus tia cerebellare:ictus
+carotide:ictus coaguli
+emorragiacer:emorragiacer
+epilettico primacrisi:epilessia
+meningite encefalite meningitevirale:meningite
+emicrania grappolo trigemino endocranica:testa
+senivenosi:testa coaguli
+vertigine vppb:equilibrio
+parkinson:parkinson
+wernicke:vitaminab1
+amnesia:memoria
+colica:dolore urine
+distorsione tamponamento contusione:trauma dolore
+lombalgia sciatica:schiena dolore
+vertebrale:osso schiena
+dente:dente dolore
+unghia:unghia dolore
+ipoglicemia:glicemia
+panico:panico
+cornea congiuntivite:occhi
+cistite:urine
+faringite:gola`.trim().split('\n').forEach(r => { const [i, t] = r.split(':'); i.split(' ').forEach(x => { CASI[x] = t.split(' '); }); });
+
+
+  // ==================== INTERVENTI E MANOVRE: una raccolta per ogni passaggio a risposta ====================
+  const GESTI = leggi(`
+@sala
+Prima dell’incisione, cosa conferma tutta la squadra?|Paziente, intervento e lato giusti#si dice a voce alta, tutti fermi.|Solo il nome del chirurgo#Conta soprattutto il paziente.|L’orario di fine turno#Non protegge il paziente.
+Quando si dà l’antibiotico che previene l’infezione, se è previsto?|Entro un’ora prima dell’incisione#così è già nei tessuti.|Il giorno dopo#È troppo tardi.|Quando compare la febbre#Serve a prevenire, non a curare.
+Garze e strumenti: quando si contano?|Prima di cominciare e prima di chiudere#niente deve restare dentro.|Solo se manca qualcosa#Se non conti, non sai che manca.|Mai#È un controllo obbligatorio.
+Come pulisci la pelle prima di incidere?|Con il disinfettante, lasciandolo asciugare#agisce mentre asciuga.|Con acqua e basta#I germi restano.|Asciugando subito con una garza#Il disinfettante ha bisogno di tempo.
+Quale domanda sul digiuno fai all’anestesista?|Se lo stomaco è vuoto o se va protetto il respiro#il vomito può finire nei polmoni.|Cosa gli piace mangiare#Non decide l’anestesia.|Nessuna#È importante.
+Chi può fermare l’intervento se nota un errore?|Chiunque sia in sala#la sicurezza vale più dei gradi.|Solo il primario#Chi vede l’errore deve parlare.|Nessuno, si continua#Un errore va fermato.
+@anca
+Dopo la protesi d’anca, quale movimento sconsigli all’inizio?|Accavallare le gambe#la protesi può uscire.|Muovere le dita dei piedi#Aiuta la circolazione.|Respirare a fondo#Fa bene.
+Quando si alza dal letto dopo la protesi?|Il giorno dopo o anche prima, con aiuto#riduce coaguli e debolezza.|Dopo un mese#Stare fermi è pericoloso.|Subito, da solo#Può cadere.
+Le gambe sembrano di lunghezza diversa. Cosa fai prima di chiudere?|Ricontrollo con la testina di prova#adesso si può ancora correggere.|Gli compro un tacco#Prima si corregge la protesi.|Chiudo#Dopo è molto più difficile.
+@riduzione
+Se prima della manovra la mano è fredda e pallida, cosa significa?|Il sangue non passa: bisogna ridurre in fretta#e chiamare chi si occupa dei vasi.|Fa freddo in stanza#Prima si pensa ai vasi.|Niente#È un’urgenza.
+Dopo la riduzione, cosa ricontrolli subito?|Polso, movimento e sensibilità, poi la radiografia#si confronta con prima.|Solo la radiografia#Non mostra nervi e vasi.|Nulla#Un nervo può restare schiacciato.
+Quale segno, con il gesso, deve farlo tornare subito?|Dolore che aumenta e dita gonfie o blu#il gesso può essere troppo stretto.|Prurito#Dà fastidio, ma non è urgente.|Firme degli amici#Decorano soltanto.
+Se sull’osso rotto c’è una ferita, cosa cambia?|È una frattura esposta: antibiotico e sala operatoria#i germi possono raggiungere l’osso.|Basta un cerotto#L’osso rischia l’infezione.|Niente#Cambia tutto.
+Cosa togli dalla mano prima che si gonfi?|Anelli e braccialetti#dopo non passano più.|Le unghie#No.|Niente#Gli anelli possono bloccare il sangue.
+@viti
+A cosa serve misurare il foro prima della vite?|A scegliere la lunghezza giusta#corta non tiene, lunga dà fastidio.|A contare i fori#Si vede a occhio.|A nulla#La misura evita errori.
+La vite gira a vuoto. Cosa fai?|La cambio con una più larga o scelgo un altro foro#così la placca tiene.|La lascio così#La placca si muoverà.|Stringo più forte#L’osso si rovina.
+Come controlli che le viti siano nel posto giusto?|Con una radiografia in due direzioni#una sola può ingannare.|A memoria#Serve un’immagine.|Toccando la pelle#Non si sente.
+Il trapano scalda l’osso. Come lo proteggi?|Raffreddo con acqua sterile#l’osso bruciato non tiene la vite.|Giro più veloce#Si scalda di più.|Non importa#Il calore uccide l’osso.
+@radiale
+Quale movimento ti dice che il nervo radiale funziona?|Alzare polso e dita#è il muscolo che comanda.|Piegare il ginocchio#È un’altra parte del corpo.|Chiudere gli occhi#Non c’entra.
+Dopo l’intervento il polso cade. Cosa pensi?|A una sofferenza del nervo radiale#spesso recupera, ma va seguita.|Che è stanco#È un segno preciso.|Che il gesso pesa#Va controllato il nervo.
+Come sposti un nervo durante l’intervento?|Con delicatezza, senza tirarlo#si allunga pochissimo.|Con una pinza stretta#Si schiaccia.|Lo taglio e lo ricucio#Si fa solo se è inevitabile.
+@appendice
+Quali segni, insieme, fanno pensare all’appendicite?|Dolore che scende a destra, nausea e febbre#il punto si sposta dall’ombelico.|Dolore al ginocchio#Un’altra parte del corpo.|Solo fame#Di solito manca.
+Il mesentere dell’appendice sanguina. Cosa controlli?|L’arteria dell’appendice#va chiusa per prima.|La colecisti#Non è lì.|La milza#È dall’altra parte.
+Se l’appendice è rotta e c’è pus, cosa aggiungi all’intervento?|Lavaggio accurato e antibiotico più lungo#riduce gli ascessi.|Nulla#Il pus resta nella pancia.|Una seconda appendice#No.
+Come togli l’appendice dalla pancia?|Chiusa in un sacchetto#non sporca la ferita.|Tirandola fuori nuda#Può infettare il passaggio.|A pezzi, lasciandone un po’#Non deve restare nulla.
+@colecisti
+La colecisti è molto infiammata e non riconosci i dotti. Cosa fai?|Mi fermo e chiedo aiuto o cambio tecnica#tagliare senza vedere è l’errore grave.|Taglio e spero#Puoi ferire la via biliare.|Accelero#Peggiora.
+A cosa serve la colecisti?|A conservare la bile per i pasti grassi#si vive bene anche senza.|A pompare il sangue#È il cuore.|A filtrare l’urina#Sono i reni.
+Vedi bile dove non dovrebbe esserci. Cosa cerchi?|Una perdita da un dotto#va trovata prima di chiudere.|Un livido#La bile è verde.|Niente, si asciuga#Continuerà a uscire.
+Dopo l’intervento, cosa può mangiare?|Pasti leggeri, tornando piano al normale#il corpo si abitua.|Solo fritti#È troppo presto.|Mai più grassi, per tutta la vita#Di solito non serve.
+@vitalita
+L’ansa è stata liberata. Quanto aspetti prima di decidere se tagliare?|Qualche minuto, con garze calde#il colore può tornare.|Un secondo#Alcune anse riprendono.|Un giorno intero a pancia aperta#Di solito si decide prima.
+Due tratti restano dubbi. Quale scelta è prudente?|Ricontrollare in sala dopo uno o due giorni#si salva più intestino.|Togliere tutto#Servono metri di intestino per vivere bene.|Chiudere e dimenticare#Può andare in necrosi.
+Prima dell’intervento per occlusione, cosa svuota lo stomaco?|Un sondino dal naso#evita il vomito nei polmoni.|Un bicchiere d’acqua#Peggiora.|Un lassativo#È pericoloso con l’intestino chiuso.
+Quale segno di occlusione vedi nella radiografia?|Anse gonfie con livelli di liquido#l’intestino non scorre.|Un osso rotto#Non riguarda l’intestino.|Un polmone bianco#È un’altra zona.
+@resezione
+Unisci due tratti di intestino. Cosa devono avere?|Buon sangue e nessuna tensione#altrimenti la cucitura si apre.|Lo stesso colore dei guanti#No.|Molto filo#Troppo filo stringe i vasi.
+Se l’addome è pieno di feci, perché puoi preferire una stomia?|Una cucitura nell’infezione può aprirsi#spesso la stomia è temporanea.|È più veloce da spiegare#Conta la sicurezza.|È sempre definitiva#Spesso si richiude.
+Dopo l’intervento febbre e dolore al quinto giorno. Cosa temi?|Che la cucitura perda#serve subito un controllo.|La nostalgia#No.|Un normale raffreddore#Prima si esclude la perdita.
+Come prepari il paziente a una stomia?|Glielo spiego prima e chiamo l’infermiere esperto#fa molta differenza.|Glielo dico dopo#È uno shock.|Non lo dico#Ha diritto di saperlo.
+@tuba
+Una gravidanza fuori dall’utero può andare avanti?|No, e può rompere la tuba#va fermata per salvare la donna.|Sì, spostandola#Non è possibile.|Sì, con il riposo#È pericoloso.
+Quale esame accompagna sempre il dolore di pancia in una donna fertile?|Il test di gravidanza#cambia tutta la diagnosi.|L’esame della vista#No.|La radiografia del piede#No.
+Dopo aver tolto una tuba, potrà avere figli?|Spesso sì, con l’altra tuba#si può dire con prudenza e speranza.|No, mai#Non è vero.|Solo gemelli#No.
+@torsione
+Perché la torsione dell’ovaio è un’urgenza?|Il peduncolo girato chiude il sangue#prima si gira, più ovaio si salva.|Perché fa rumore#No.|Perché è contagiosa#No.
+Hai raddrizzato l’ovaio, ma resta scuro. Lo togli subito?|Di solito no: spesso si riprende nei giorni#si prova a salvarlo.|Sì, sempre#Il colore può ingannare.|Tolgo anche l’altro#Assolutamente no.
+Quale esame aiuta prima di operare?|L’ecografia con il Doppler#mostra ovaio gonfio e flusso.|L’elettrocardiogramma, da solo#Guarda il cuore.|La radiografia del torace#Non mostra l’ovaio.
+@cisti
+Se la donna è giovane e vuole figli, cosa cerchi di conservare?|Più tessuto sano dell’ovaio possibile#si toglie solo la parte malata.|La cisti#È quella da togliere.|Niente#L’ovaio sano conta.
+Cosa mandi in laboratorio?|La parete della cisti#si controlla che sia benigna.|Il camice#No.|Nulla#Va sempre esaminata.
+La pressione scende durante l’attesa. Cosa pensi?|Che sanguini ancora#la sala va anticipata.|Che si rilassi#È un allarme.|Che abbia sonno#No.
+@parto
+La spinta va bene. Quando le chiedi di soffiare senza spingere?|Quando esce la testa#esce piano e la pelle si lacera meno.|All’arrivo in ospedale#È presto.|Mai#Quel momento conta.
+Il cordone è attorno al collo, ma lento. Cosa fai?|Lo passo sopra la testa con delicatezza#succede spesso e di solito va bene.|Lo tiro forte#Può strapparsi.|Mi spavento e scappo#No.
+Chi può restare accanto alla mamma?|La persona che lei sceglie#la tranquillizza.|Nessuno, è vietato#Di norma è possibile.|Chi capita#Sceglie lei.
+Come controlli il benessere del bambino durante il travaglio?|Ascoltando il battito dopo le contrazioni#un battito che non risale è un allarme.|Guardando l’orologio#Non basta.|Chiedendo all’ostetrica di indovinare#Serve ascoltare.
+@nato
+Il bambino è nato e sta bene. Quando tagli il cordone?|Dopo almeno un minuto#riceve ancora sangue utile.|Prima che esca del tutto#No.|Dopo un giorno#Troppo.
+Il neonato non piange e non respira. Cosa fai?|Lo asciugo, lo stimolo e aiuto il respiro#il primo minuto è prezioso.|Aspetto dieci minuti#È troppo.|Gli faccio il bagno#Si raffredda.
+Cosa valuta il punteggio di Apgar?|Battito, respiro, tono, riflessi e colore#a uno e a cinque minuti.|La somiglianza con il papà#No.|Il peso e basta#Il peso è a parte.
+Quando attacchi il bambino al seno, se la mamma vuole?|Nella prima ora#è più sveglio e la mamma sanguina meno.|Dopo una settimana#Si perde un buon momento.|Solo di notte#No.
+@cesareo
+Perché inclini la mamma verso sinistra sul lettino?|L’utero non schiaccia i grandi vasi#la pressione resta buona per tutti e due.|Per vedere meglio la finestra#No.|Per comodità del chirurgo#Il motivo è la circolazione.
+Chi deve essere pronto accanto al lettino caldo?|Chi si occupa del neonato#può servire aiuto nei primi secondi.|Un fotografo#Dopo, forse.|Nessuno#Bisogna essere pronti.
+Quale anestesia permette alla mamma di restare sveglia?|La spinale#toglie il dolore dalla pancia in giù.|Quella generale#La fa dormire.|Nessuna#Sente il dolore, serve sempre l’anestesia.
+Quale controllo fai al catetere prima di incidere?|Che la vescica sia vuota#è proprio davanti all’utero.|Che sia colorato#Non conta.|Nessuno#La vescica può ferirsi.
+Il bambino è nato. Quale farmaco aiuta l’utero a stringersi?|L’ossitocina#riduce il sangue perso.|L’insulina#Non serve a questo.|Un antistaminico#No.
+@invaginazione
+Quale segno è tipico dell’invaginazione?|Pianto a ondate e pallore#l’intestino si infila in se stesso.|Tosse continua#Fa pensare ai polmoni.|Prurito#No.
+Quale esame la mostra senza raggi?|L’ecografia#si vede come un bersaglio.|L’esame della vista#No.|Il termometro#No.
+Il clisma ha funzionato. Il bambino può andare subito a casa?|No, si osserva: può tornare nelle prime ore#e si riprende a mangiare piano.|Sì, subito#Può ripetersi.|Sì, senza spiegazioni#I genitori devono sapere i segnali.
+@volvolo
+Quale segno ti fa rinunciare al colonscopio e chiamare il chirurgo?|Febbre, pancia dura o mucosa nera#l’intestino può essere morto.|Il paziente russa#No.|Un po’ d’aria#È previsto.
+Dopo aver raddrizzato l’intestino, cosa lasci?|Una sonda per qualche giorno#evita che si rigiri subito.|Il colonscopio#Va tolto.|Nulla#Spesso ricapita.
+Il volvolo torna spesso. Cosa proponi?|Un intervento programmato#si toglie il tratto che si gira.|Di dormire a testa in giù#No.|Di aspettare ogni volta#Ogni episodio è un rischio.
+@sanguealto
+Prima dell’endoscopia, cosa correggi?|Pressione e sangue perso#il paziente deve essere stabile.|La postura#Non è la priorità.|La miopia#No.
+Feci nere e lucide: da dove viene il sangue?|Dallo stomaco o dal primo intestino#è sangue digerito.|Dal naso, sempre#È possibile, ma più raro.|Dalla pelle#No.
+Quale farmaco riduce l’acido dello stomaco?|Un inibitore di pompa#aiuta il coagulo a tenere.|L’aspirina#Fa sanguinare.|Il ferro#Non riduce l’acido.
+Dopo aver fermato il sangue, cosa segui?|Pressione, battito e altre perdite#può ricominciare.|Solo il sonno#Non basta.|Nulla#Le prime ore sono le più rischiose.
+@pnx
+Quale segno dice che l’aria preme anche sul cuore?|Pressione bassa e vene del collo gonfie#si interviene senza aspettare la radiografia.|Un leggero prurito#No.|Fame#No.
+Con lo stetoscopio, cosa senti dal lato del polmone collassato?|Quasi nessun respiro#l’aria sta fuori dal polmone.|Un respiro più forte#È il contrario.|Il battito del piede#No.
+Il drenaggio fa le bolle. Cosa indica?|Che l’aria sta uscendo dal torace#è quello che vogliamo.|Che è rotto, sempre#All’inizio le bolle sono previste.|Che c’è sapone#No.
+Perché si entra sopra la costola e non sotto?|Sotto ci sono vasi e nervo#si evita di ferirli.|Perché è più comodo#C’è un motivo preciso.|È uguale#No.
+@tamponade
+Quali tre segni fanno pensare al cuore compresso?|Pressione bassa, vene del collo gonfie e toni lontani#il cuore non riesce a riempirsi.|Tosse, prurito e fame#No.|Febbre, sete e sonno#No.
+Quale esame guida l’ago?|L’ecografia al letto#si vede liquido e punta dell’ago.|La radiografia del piede#No.|Nessuno, a occhio#È rischioso.
+Quanto liquido può bastare per migliorare la pressione?|Anche poco, 20-50 ml#il cuore riprende subito spazio.|Almeno cinque litri#Non ci starebbero.|Nessuna quantità aiuta#Il miglioramento è spesso immediato.
+@tamponadedopo
+Dove mandi il liquido tolto dal pericardio?|In laboratorio, per cellule e germi#serve a trovare la causa.|Nel lavandino#Si perde la diagnosi.|A casa del paziente#No.
+Quando ripeti l’ecografia?|Presto, e di nuovo nelle ore dopo#il liquido può tornare.|Tra un anno#Troppo tardi.|Mai#Serve controllare.
+Quale segno dice che il liquido sta tornando?|La pressione scende di nuovo e il battito accelera#si ricontrolla subito.|Ha appetito#È un buon segno.|Dorme bene#È un buon segno.
+@versamento
+Come siede il paziente per togliere il liquido dal polmone?|Seduto, piegato in avanti sul tavolino#gli spazi tra le costole si aprono.|A testa in giù#No.|In piedi su una gamba#No.
+Quale guida rende la puntura più sicura?|L’ecografia#mostra dove il liquido è più alto.|La fortuna#No.|Il colore della pelle#Non mostra il liquido.
+Cosa gli chiedi di non fare mentre entra l’ago?|Tossire o muoversi di scatto#il polmone è vicino.|Ascoltare#Può farlo.|Tenere gli occhi aperti#Può farlo.
+@liquidopolmone
+Perché non togli tutto il liquido in una volta sola, se è molto?|Il polmone può gonfiarsi troppo in fretta#ci si ferma e si riprende dopo.|Perché finisce il flacone#Il motivo è medico.|Si può sempre togliere tutto#È rischioso.
+Quale controllo fai dopo la puntura?|Un’ecografia o una radiografia#si esclude che sia entrata aria.|Un esame dell’udito#No.|Nessuno#Va controllato.
+Il liquido è pieno di proteine e cellule strane. Cosa cerchi?|Un’infezione o un tumore#si studia la causa.|Un errore del bicchiere#Va approfondito.|Niente#È un’informazione importante.
+@intubazione
+Prima di infilare il tubo, cosa fai per tre minuti?|Do ossigeno puro con la maschera#il paziente avrà una riserva.|Spengo il monitor#Serve acceso.|Lo faccio parlare#Non è il momento.
+Come sai con certezza che il tubo è nella trachea?|La CO₂ compare sul monitor a ogni respiro#è il controllo più sicuro.|Il tubo è dritto#Non dice dove si trova.|Lo sento a occhio#Non basta.
+Un solo lato del torace si alza. Cosa è successo?|Il tubo è andato troppo in fondo, in un bronco#lo ritiro di poco.|È normale#Un polmone resta vuoto.|Il letto è storto#No.
+Non riesci a intubare. Cosa conta di più?|Continuare a dare ossigeno con la maschera#e chiamare aiuto presto.|Riprovare dieci volte#Ogni tentativo gonfia la gola.|Arrendersi#Ci sono altre strade.
+@epiglottite
+Un bambino sta seduto in avanti, perde saliva e non parla. Cosa fai?|Lo lascio seduto e chiamo l’anestesista#sdraiarlo può chiudere la gola.|Lo sdraio#È pericoloso.|Gli guardo la gola con l’abbassalingua#Può bloccarsi il respiro.
+Quale vaccino ha reso rara questa malattia?|Quello contro l’Haemophilus#protegge i bambini piccoli.|Quello contro l’influenza#Protegge da un altro germe.|Nessuno#Il vaccino c’è.
+Chi deve essere pronto in sala, oltre all’anestesista?|Chi sa aprire la trachea dal collo#se il tubo non passa.|Un dentista#No.|Nessuno#Serve un piano B.
+@soffocamento
+Una persona soffoca, è cosciente e non riesce a tossire. Cosa fai?|Cinque colpi sulla schiena, poi cinque spinte sull’addome#si alternano.|Le do acqua#Peggiora.|Aspetto#Mancano pochi minuti.
+Riesce ancora a tossire forte. Cosa fai?|La incoraggio a tossire#è il modo migliore per liberarsi.|Le do colpi sul petto#Non ancora.|Le infilo le dita in gola#Spingo il boccone più giù.
+Perde coscienza. Cosa cambia?|Comincio il massaggio cardiaco e chiamo aiuto#le compressioni possono anche smuovere il boccone.|Continuo a parlarle#Non basta.|La metto seduta#No.
+@corpobimbo
+Tosse improvvisa mentre giocava, ora respira meglio. Può andare a casa?|No: l’oggetto può essere sceso in un bronco#va controllato.|Sì, è passata#Può essere solo un silenzio ingannevole.|Sì, con uno sciroppo#Non toglie l’oggetto.
+Quale cibo è pericoloso per un bambino piccolo?|Noccioline e uva intera#si tagliano o si evitano.|La pastina#Di solito va bene.|La mela grattugiata#Di solito va bene.
+La radiografia è normale. Puoi escludere un oggetto?|No, plastica e cibo spesso non si vedono#decide la storia.|Sì, sempre#Molti oggetti sono invisibili.|Sì, se sorride#No.
+@esofago
+Quale oggetto ingoiato è un’urgenza di minuti?|Una pila a bottone#brucia l’esofago in poche ore.|Un chicco di riso#No.|Un pezzo di pane morbido#Spesso scende.
+Quale segno indica che l’esofago è bloccato del tutto?|Non riesce a ingoiare la saliva#si fa subito l’endoscopia.|Ha fame#Da solo no.|Sbadiglia#No.
+Tolto l’oggetto, cosa controlli?|La parete dell’esofago#può essere ferita o ristretta.|Il colore dell’oggetto#No.|Niente#Va guardata.
+@coronaria
+Nell’infarto, perché conta ogni minuto?|Il muscolo del cuore muore senza sangue#prima si apre, più cuore si salva.|Perché la sala costa#No.|Non conta#Conta moltissimo.
+Come si arriva alle coronarie con il catetere?|Dal polso, risalendo l’arteria#si cammina prima e si sanguina meno.|Dal naso#No.|Aprendo sempre il torace#Oggi di solito non serve.
+Prima del contrasto, cosa chiedi?|Allergie e funzione dei reni#il contrasto passa dai reni.|Il segno zodiacale#No.|Nulla#Sono domande importanti.
+Se nel tracciato la linea sale come una tenda, cosa indica?|Una coronaria chiusa del tutto#si va subito in sala.|Un cuore riposato#È un allarme.|Un cavo rotto, sempre#Prima si pensa all’infarto.
+@coronariadopo
+Dopo lo stent, quali farmaci non deve saltare?|I due che impediscono i coaguli#lo stent può chiudersi all’improvviso.|Le vitamine#Non proteggono lo stent.|Nessuno#È l’errore più pericoloso.
+Quale programma riduce il rischio di un altro infarto?|La riabilitazione cardiologica#esercizio, dieta e niente fumo.|Il riposo assoluto per un anno#Indebolisce il cuore.|Le saune ogni giorno#No.
+Nelle prime ore dopo l’apertura, cosa tieni acceso?|Il monitor#possono comparire aritmie.|La radio#Se vuole, ma non basta.|Niente#Le prime ore sono delicate.
+Quale abitudine cambi per prima?|Il fumo#smettere dimezza molti rischi.|Il colore delle tende#No.|Il lato del letto#No.
+@stentchiuso
+Lo stent si è chiuso di nuovo. Quale domanda fai?|Se ha saltato le pastiglie#è una causa molto frequente.|Se ha cambiato casa#Forse le ha perse, ma si chiede delle pastiglie.|Nessuna#La causa va trovata.
+Deve operarsi a un dente. Sospende da solo i farmaci dello stent?|No, prima ne parla con il cardiologo#si decide insieme.|Sì, tutti#Rischia un infarto.|Sì, per un mese#È pericoloso.
+Come lo aiuti a ricordare la terapia?|Un portapillole e un orario fisso#e un foglio chiaro.|Fidandomi#Molti dimenticano.|Con una predica#Non aiuta.
+@valvolaaccesso
+Prima di mettere la nuova valvola, quale esame misura il percorso?|La TAC dei vasi e del cuore#si sceglie la misura giusta.|La bilancia#Non misura i vasi.|Nessuno#La misura è essenziale.
+Quali disturbi dà la valvola aortica stretta?|Fiato corto, dolore al petto e svenimenti#soprattutto sotto sforzo.|Prurito#No.|Fame#No.
+Chi decide tra intervento e catetere?|Una squadra: cardiologo, chirurgo, anestesista e paziente#si pesa ogni rischio.|Il primo che passa#No.|Il caso#No.
+@valvoladopo
+Dopo la nuova valvola il battito rallenta molto. Cosa temi?|Un blocco del segnale elettrico#può servire un pacemaker.|Un buon riposo#Va controllato.|Nulla#È una complicanza nota.
+Quale esame ripeti prima delle dimissioni?|L’ecocardiogramma#mostra se la valvola si apre bene.|La radiografia del piede#No.|Nessuno#Serve un confronto per il futuro.
+Cosa controlli all’inguine o al polso?|Che non sanguini e che il polso ci sia#è il punto da cui sei entrato.|Che sia abbronzato#No.|Niente#Può formarsi un ematoma.
+@aneurismaprima
+Quale mal di testa fa pensare a un aneurisma rotto?|Improvviso, fortissimo, come una fucilata#si fa subito la TAC.|Leggero e da mesi#Di solito ha altre cause.|Dopo gli occhiali nuovi#Di solito no.
+Prima di chiudere l’aneurisma, cosa eviti?|Sforzi, tosse e pressione alta#possono farlo sanguinare di nuovo.|Il silenzio#Aiuta.|La penombra#Aiuta.
+Come tieni il paziente in attesa?|A letto, calmo, senza dolore#ogni agitazione alza la pressione.|In palestra#No.|In piedi#No.
+@aneurismadopo
+Nei giorni dopo, i vasi del cervello possono stringersi. Cosa controlli?|Se compare confusione o debolezza#si agisce subito.|Il peso#Non avvisa in tempo.|Niente#È un rischio noto per due settimane.
+Perché ripeti l’immagine dopo mesi?|Per vedere se l’aneurisma resta chiuso#a volte si riapre.|Per ricordo#C’è un motivo.|Non serve#Serve.
+Quale fattore di rischio correggi?|Fumo e pressione alta#indeboliscono la parete dei vasi.|Il colore dei capelli#No.|L’altezza#Non si cambia.
+@energia
+Prima della scarica, cosa dici ad alta voce?|«Via tutti», e controllo che nessuno tocchi il letto#la corrente passa a chi lo tocca.|Niente#È pericoloso.|«Buona fortuna»#Gentile, ma non basta.
+Il paziente è sveglio. Cosa fai prima della scarica?|Lo addormento per pochi minuti#la scarica fa male.|Lo avviso e basta#Serve la sedazione.|Lo faccio sedere#No.
+Dove metti l’ossigeno durante la scarica?|Lontano dal torace#una scintilla può incendiarlo.|Sul petto#È pericoloso.|Non importa#Importa molto.
+Perché la scarica va sincronizzata se c’è un polso?|Perché cada nel momento giusto del battito#fuori tempo può fermare il cuore.|Per fare meno rumore#No.|Non va mai sincronizzata#Con il polso sì.
+@fa
+Il battito è irregolare e senza onde P. Quale pericolo c’è?|Un coagulo che va al cervello#per questo si valuta l’anticoagulante.|Una carie#No.|Nessuno#Il rischio di ictus aumenta.
+La fibrillazione dura da più di due giorni. Cosa fai prima di riportare il ritmo?|Cerco coaguli nel cuore o do l’anticoagulante#se no può partire un’embolia.|Scarico subito in ogni caso#Solo se è in pericolo immediato.|Nulla#Il rischio è reale.
+Quali cause cerchi?|Tiroide, alcol, infezioni e valvole#curarle aiuta il ritmo.|Il colore delle scarpe#No.|Nessuna#Spesso c’è una causa.
+@tv
+Complessi larghi e veloci: prima cosa da controllare?|Se il paziente ha polso ed è cosciente#decide la cura.|Se il monitor è bello#No.|Se ha fame#No.
+Il polso sparisce. Cosa fai?|Massaggio e scarica subito#è un arresto cardiaco.|Aspetto che torni#Ogni minuto toglie speranza.|Cambio stanza#No.
+Quali sali correggi perché non ritorni?|Potassio e magnesio#se sono bassi il cuore è instabile.|Il sale da tavola#No.|Nessuno#Vanno misurati.
+@tsv
+Complessi stretti, regolari e velocissimi. Cosa provi per prima cosa?|Una manovra vagale, come soffiare forte in una siringa#può fermare il giro elettrico.|Una corsa#Peggiora.|Un caffè#Peggiora.
+Dai adenosina. Cosa gli spieghi prima?|Che per pochi secondi si sentirà malissimo, poi passa#è normale.|Niente#Si spaventa molto.|Che dormirà un giorno#No.
+Le crisi tornano spesso. Cosa proponi?|L’ablazione#chiude il circuito in più e spesso guarisce.|Di non ridere più#No.|Di stare a letto#No.
+@bav
+Il battito è a 30 e il paziente è confuso. Cosa prepari?|Il pacemaker esterno#tiene il ritmo finché si mette quello definitivo.|Un sonnifero#Rallenta ancora.|Una passeggiata#Può svenire.
+Dove si mette il pacemaker?|Sotto la pelle, vicino alla clavicola#i fili arrivano al cuore da una vena.|Nel ginocchio#No.|Dentro lo stomaco#No.
+Quale regola dai a chi porta un pacemaker?|Avvisare prima di risonanze e interventi#e fare i controlli periodici.|Non usare più il telefono#Si può usare.|Non salire in ascensore#Si può.
+@wpw
+Che cosa ha in più il cuore con la via accessoria?|Un passaggio elettrico extra tra atri e ventricoli#il segnale può correre troppo.|Una valvola in più#No.|Un battito finto#No.
+Quale cura elimina la via accessoria?|L’ablazione con un catetere#brucia solo quel punto.|Un antibiotico#No.|Una dieta#No.
+Se il paziente fa sport, cosa gli dici dopo la crisi?|Di fermarsi fino alla visita aritmologica#poi spesso può riprendere.|Di gareggiare domani#È rischioso.|Di non muoversi mai più#È esagerato.
+@lavaggio
+Quale vaccino controlli davanti a una ferita sporca?|Il tetano#il richiamo si fa subito, se serve.|L’influenza#Non riguarda la ferita.|Nessuno#Il tetano è un rischio vero.
+Se la ferita è sulla mano, cosa controlli prima dell’anestesia?|Sensibilità e movimento delle dita#dopo l’anestesia non si può più capire.|La lunghezza delle unghie#No.|Nulla#Un nervo può essere tagliato.
+Un pezzo di vetro può essere rimasto dentro. Cosa fai?|Chiedo una radiografia o un’ecografia#il vetro spesso si vede.|Chiudo e spero#Si infetta.|Cerco con le dita#Mi taglio.
+Quale ferita non chiudi subito?|Quella vecchia di molte ore e infetta#si pulisce e si chiude dopo.|Quella pulita e fresca#Si può chiudere.|Nessuna#Alcune vanno lasciate aperte.
+@morso
+Quale animale fa pensare subito alla rabbia?|Un pipistrello o un animale selvatico#si chiama il centro di riferimento.|Un pesce rosso#No.|Una farfalla#No.
+Il morso è sulla mano. Perché preoccupa di più?|Tendini e articolazioni si infettano in fretta#spesso serve l’antibiotico.|Perché si vede#Conta la funzione.|Non preoccupa#È una zona a rischio.
+Il cane ha un proprietario. Cosa chiedi?|Le vaccinazioni e di tenerlo in osservazione#lo segue il veterinario.|La razza e basta#Non basta.|Di dimenticare#Va segnalato.
+@cuoio
+Perché la testa sanguina così tanto?|Ha molti vasi vicini alla pelle#si ferma premendo.|Perché è in alto#No.|Perché il cervello sanguina, sempre#Di solito è solo la pelle.
+Come fermi il sangue mentre ti prepari?|Premo con una garza per alcuni minuti#funziona quasi sempre.|Soffio#No.|Lo lascio uscire#Può perderne molto.
+Quali segni fanno chiedere una TAC?|Vomito, sonnolenza o perdita di coscienza#la ferita può nascondere altro.|Capelli sporchi#No.|Un po’ di bruciore#È normale.
+@amo
+Prima di togliere l’amo, cosa controlli?|Che non tocchi tendini, vasi o l’occhio#in quei casi serve lo specialista.|La marca#No.|Il pesce#No.
+Tolto l’amo, cosa resta da fare?|Lavare, controllare il tetano e spiegare i segni di infezione#si guarda per due giorni.|Niente#L’acqua porta germi.|Rimetterlo#No.
+Come rendi sopportabile la manovra?|Con l’anestesia locale#e spiegando ogni passo.|Contando fino a mille#Non basta.|Senza dirgli nulla#Si muove di scatto.
+@tenuta
+Quanto tempo serve a un tendine per tornare forte?|Settimane e poi mesi di esercizi#troppa fretta lo rompe.|Un giorno#No.|Dieci anni#No.
+Perché la fisioterapia comincia con movimenti guidati?|Il tendine scorre e non si incolla#ma senza sforzo.|Per passare il tempo#C’è un motivo.|Si comincia con i pesi#Si rompe.
+Il filo taglia il tendine sfilacciato. Cosa fai?|Prendo il tessuto sano con un punto più largo#tiene meglio.|Tiro di più#Taglia ancora.|Uso la colla da ufficio#No.
+Quale segno dopo l’operazione è un allarme?|Dito o piede freddo e insensibile#il tutore può essere stretto.|Un po’ di gonfiore#È previsto.|Voglia di muoversi#È un buon segno.
+@bolle
+Come medichi un’ustione lieve?|Con una medicazione che non si attacca#il cambio fa meno male.|Con cotone asciutto#Si incolla.|Con burro#Porta germi.
+Quale ustione va mandata a un centro specializzato?|Quella su viso, mani o genitali, o molto estesa#serve una cura esperta.|Un puntino sul dito#Di solito no.|Nessuna#Alcune sì.
+Quando ricontrolli l’ustione?|Dopo uno o due giorni#può risultare più profonda di come sembrava.|Dopo un anno#Troppo tardi.|Mai#Va rivista.
+@lacerazione
+L’utero è duro, ma il sangue rosso vivo continua. Da dove viene?|Da una lacerazione del canale del parto#va cercata con buona luce.|Dall’utero molle#È duro, quindi no.|Da nessuna parte#Va trovata.
+Come togli il dolore prima di suturare?|Con l’anestesia, controllando che funzioni#la mamma non deve soffrire.|Dicendole di resistere#Non è giusto.|Distraendola#Non basta.
+Dopo la sutura, cosa controlli?|Che il sangue si sia fermato e che non resti una garza#si contano.|Il colore delle pareti#No.|Nulla#Si controlla sempre.
+@postpartum
+L’utero è molle dopo il parto. Quale gesto lo aiuta?|Massaggiarlo dalla pancia#si contrae e stringe i vasi.|Metterci un cuscino#Non basta.|Lasciarlo stare#Continua a sanguinare.
+Quanto sangue perso dopo il parto fa scattare l’allarme?|Oltre mezzo litro#si chiama la squadra.|Un cucchiaio#È normale.|Cinque litri#È troppo tardi.
+Perché svuoti la vescica?|Se è piena, l’utero non si stringe bene#è un gesto semplice e utile.|Per l’esame delle urine#Non è la priorità.|Non serve#Aiuta davvero.
+Quale farmaco dai nelle prime tre ore per fermare la perdita?|L’acido tranexamico#aiuta il coagulo a tenere.|Un anticoagulante#Peggiora.|Un lassativo#No.
+@placenta
+La placenta non esce dopo mezz’ora. Cosa rischia la mamma?|Un’emorragia#si prepara la sala.|Un raffreddore#No.|Niente#È un’urgenza.
+Uscita la placenta, cosa controlli?|Che sia intera#un pezzo rimasto continua a far sanguinare.|Il peso e basta#Conta che sia completa.|Nulla#Va sempre guardata.
+Tiri forte il cordone. Cosa può succedere?|Si strappa o l’utero si rovescia#si tira solo con dolcezza e a utero contratto.|Niente#È pericoloso.|La placenta ringrazia#No.
+@compart
+Quale segno è il più precoce nella pressione alta dentro il muscolo?|Dolore enorme, peggiore muovendo le dita#arriva prima degli altri segni.|Il polso assente#Arriva tardi.|Il colore dei capelli#No.
+C’è un gesso stretto. Cosa fai subito?|Lo apro tutto, fino alla pelle#la pressione scende.|Aggiungo gesso#Peggiora.|Aspetto la visita di domani#Il muscolo muore in poche ore.
+Come tieni l’arto in attesa della sala?|All’altezza del cuore#troppo in alto arriva meno sangue.|Molto sollevato#Arriva meno sangue.|A penzoloni#Si gonfia.
+@muscolo
+Come capisci che un muscolo è vivo?|È rosso, si contrae e sanguina un po’#quello morto resta grigio.|Dal peso#No.|Dall’odore di fiori#No.
+Quando torni a controllare i muscoli in sala?|Dopo uno o due giorni#si toglie quello che non si è ripreso.|Dopo un anno#Troppo tardi.|Mai#Serve ricontrollare.
+Il muscolo danneggiato libera sostanze. Quale organo proteggi?|I reni#con molti liquidi.|Le orecchie#No.|I denti#No.
+@artritecampione
+Quando si dà l’antibiotico in un’artrite settica?|Appena preso il campione di liquido#così il germe si trova ancora.|Prima di pungere, se il paziente è stabile#Può nascondere il germe.|Dopo un mese#L’articolazione si distrugge.
+Perché un’articolazione infetta va lavata in fretta?|Il pus consuma la cartilagine in pochi giorni#e non ricresce.|Per estetica#No.|Non c’è fretta#È un’urgenza.
+Dopo il lavaggio, quando si ricomincia a muovere?|Appena il dolore lo permette, con aiuto#evita la rigidità.|Mai più#Si blocca.|Subito, correndo#È troppo.
+@ascessocervello
+Da dove può arrivare un ascesso nel cervello?|Da un’infezione di denti, orecchio o naso#va curata anche quella.|Dal cuscino#No.|Dal freddo#No.
+Quanto dura l’antibiotico?|Settimane#il farmaco arriva piano nel cervello.|Un giorno#Non basta.|Fino a stasera#No.
+Quale complicanza previeni con un farmaco?|Le crisi epilettiche#la zona irritata può scatenarle.|Il singhiozzo#No.|La miopia#No.
+@medicazione
+Un ascesso va cucito subito dopo averlo svuotato?|No, si lascia aperto: guarisce dal fondo#così il pus esce.|Sì, stretto#Il pus si riforma.|Sì, con la colla#No.
+Quando ricontrolli la ferita?|Dopo uno o due giorni#si cambia la medicazione e si guarda il fondo.|Dopo sei mesi#Troppo tardi.|Quando capita#Serve una data.
+Quale segno, a casa, deve farlo tornare?|Febbre, rossore che si allarga o dolore che aumenta#l’infezione avanza.|Una macchiolina sulla garza#È normale.|Un po’ di prurito#È frequente mentre guarisce.
+Chi guarisce più lentamente e va seguito meglio?|Chi ha il diabete o fuma#il sangue arriva peggio.|Chi porta gli occhiali#No.|Chi è mancino#No.
+@craniosala
+Quale farmaco che il paziente prende devi conoscere prima di aprire il cranio?|L’anticoagulante#va corretto prima o durante.|La crema per il viso#No.|Nessuno#È essenziale.
+Una pupilla è larga e ferma. Cosa indica?|Il cervello è spinto da un lato#ogni minuto conta.|Che guarda lontano#No.|Che è stanco#No.
+Prima di incidere, cosa confronti ancora una volta?|La TAC con il lato segnato sulla testa#lo scambio di lato è l’errore peggiore.|L’orologio con il telefono#No.|Le firme#Servono, ma prima il lato.
+@craniodopo
+Dopo l’intervento alla testa, cosa controlli ogni ora?|Coscienza, pupille e forza#un nuovo sanguinamento si vede da qui.|Il peso#No.|I capelli#No.
+Dopo il drenaggio, a che altezza tieni la testa del letto?|Sollevata di 30 gradi, salvo altre indicazioni#la pressione nella testa scende.|Sotto i piedi#Sale.|Non importa#Importa.
+Diventa più assonnato dopo sei ore. Cosa fai?|Una TAC subito#può aver sanguinato di nuovo.|Lo lascio riposare#È un allarme.|Un caffè#No.
+@clamp
+Togli le pinze dall’aorta. Cosa può succedere alla pressione?|Scende di colpo#si avvisa prima l’anestesista.|Raddoppia#È il contrario.|Niente#Il sangue torna alle gambe.
+Riaperto il flusso, cosa controlli alle gambe?|Polsi, calore e colore#un coagulo può essere sceso.|La lunghezza#No.|Le scarpe#No.
+Quale organo soffre se l’aorta resta chiusa a lungo?|I reni#si controlla l’urina.|Le orecchie#No.|I capelli#No.
+@naso
+Dove premi quando sanguina il naso?|Sulla parte morbida, per dieci minuti#senza mai lasciare.|Sull’osso in alto#Il sangue non si ferma.|Sulla fronte#No.
+Il sangue scende in gola nonostante la pressione. Cosa pensi?|Che sanguini da dietro#serve un tampone diverso.|Che ha sete#No.|Che è finito#Continua.
+Cosa consigli nei giorni dopo?|Niente dita nel naso, soffiarsi piano, aria umida#la crosta deve restare.|Soffiarsi forte#Ricomincia.|Bagni bollenti#Dilatano i vasi.
+Quali farmaci possono farlo sanguinare di più?|Anticoagulanti e aspirina#si chiede sempre.|Le lacrime artificiali#No.|Lo sciroppo per la tosse#Di solito no.
+@catetere
+Prima di mettere il catetere, cosa spieghi?|Cosa sentirà e perché serve#si rilassa e fa meno male.|Niente, si fa e basta#Si irrigidisce.|Che è un gioco#Merita rispetto.
+Il catetere non avanza. Cosa fai?|Mi fermo e chiamo l’urologo#forzare può ferire.|Spingo più forte#Crea una falsa strada.|Lo gonfio lì dov’è#È pericoloso.
+Quando gonfi il palloncino?|Solo dopo aver visto uscire l’urina#vuol dire che sei in vescica.|Appena entra#Puoi ferire l’uretra.|Mai#Il catetere scivola fuori.
+Il catetere resta alcuni giorni. Cosa previeni?|L’infezione: mani pulite e sacca sotto la vescica#e lo tolgo appena possibile.|La noia#No.|Il raffreddore#No.
+@fascite
+Quale dolore fa sospettare la fascite necrotizzante?|Fortissimo, molto più di quello che si vede#la pelle inganna.|Lieve, dopo una corsa#No.|Nessuno#Di solito è intenso.
+Oltre alla sala operatoria, cosa parte subito?|Più antibiotici in vena e liquidi#insieme al chirurgo.|Una crema#Non arriva in profondità.|Una dieta#No.
+Senti scricchiolare sotto la pelle. Cosa significa?|I germi producono gas#è un’urgenza assoluta.|È aria innocua#È un allarme.|È sabbia#No.
+@fascitedopo
+Quando torni in sala a guardare la ferita?|Entro 24 ore, e ancora finché è pulita#il tessuto malato può avanzare.|Tra un mese#Troppo tardi.|Mai#Un solo intervento di rado basta.
+Come si copre la zona, quando è guarita?|Con un innesto di pelle#si prende da un’altra parte del corpo.|Con un cerotto#È troppo grande.|Con la garza per sempre#No.
+Il paziente è molto debole. Cosa aiuta la guarigione?|Nutrizione ricca di proteine e fisioterapia#i tessuti si ricostruiscono.|Digiuno#Rallenta tutto.|Riposo senza muoversi mai#Indebolisce.
+@prolasso
+Il cordone esce prima del bambino. In che posizione metti la mamma?|A carponi con il petto in basso, o con il bacino sollevato#il bambino pesa meno sul cordone.|In piedi#Lo schiaccia.|Seduta#Lo schiaccia.
+Perché il battito del bambino crolla?|Il cordone schiacciato non porta ossigeno#servono pochi minuti.|Perché dorme#No.|Perché ha freddo#No.
+Provi a rimettere dentro il cordone?|No: lo tocco il meno possibile e lo tengo umido#i vasi si stringono se toccati.|Sì, in fretta#Peggiora.|Lo taglio#Assolutamente no.
+@meckel
+Che cos’è il diverticolo di Meckel?|Una piccola tasca dell’intestino, presente dalla nascita#può infiammarsi o sanguinare.|Un secondo stomaco#No.|Un calcolo#No.
+Lo trovi infiammato. Cosa fai?|Lo tolgo con un piccolo tratto di base#e controllo il resto.|Lo lascio#Può perforarsi.|Tolgo tutto l’intestino#No.
+Quale segno può dare in un bambino?|Sangue nelle feci senza dolore#va cercato.|Lentiggini#No.|Denti storti#No.
+@tumore
+Perché si tolgono anche i linfonodi vicini?|Per sapere se il tumore si è spostato#guida le cure dopo.|Per abitudine#C’è un motivo.|Non si tolgono mai#Sono importanti.
+Chi decide le cure dopo l’intervento?|Una riunione di specialisti insieme al paziente#ognuno porta un pezzo.|Il chirurgo da solo#Meglio insieme.|Il caso#No.
+Quale esame trova presto questi tumori?|La ricerca del sangue nelle feci e la colonscopia#si può guarire.|L’esame della vista#No.|La radiografia del piede#No.
+@crohn
+Il Crohn può tornare dopo l’intervento?|Sì, per questo si toglie poco e si cura dopo#l’intestino va risparmiato.|No, mai#Può tornare vicino alla cucitura.|Solo d’estate#No.
+Quale abitudine peggiora il Crohn?|Il fumo#aumenta le ricadute.|Leggere#No.|Camminare#Fa bene.
+Dopo aver tolto l’ultimo tratto dell’intestino tenue, quale vitamina controlli?|La B12#si assorbe proprio lì.|La C#Si assorbe altrove.|Nessuna#La B12 può mancare.
+@ileobiliare
+Come fa un calcolo a finire nell’intestino?|La colecisti infiammata si apre nell’intestino#il calcolo passa e si blocca.|Si ingoia#No.|Nasce lì, di solito#Viene dalla colecisti.
+Oltre al calcolo trovato, cosa cerchi?|Altri calcoli lungo l’intestino#ce ne può essere più di uno.|Una moneta#No.|Niente#Può bloccarsi di nuovo.
+Nella radiografia vedi aria nelle vie biliari. Cosa pensi?|A un passaggio tra colecisti e intestino#è l’indizio chiave.|A un errore, sempre#È un segno vero.|Che ha bevuto una bibita#No.
+@subacuto
+Prima di aprire, quale terapia ferma l’anticoagulante?|L’antidoto adatto a quel farmaco#ogni farmaco ha il suo.|L’aspirina#Fa sanguinare di più.|Una vitamina qualsiasi#Deve essere quella giusta.
+Quando si ricomincia l’anticoagulante?|Lo decidono insieme neurochirurgo e cardiologo#si pesano i due rischi.|La sera stessa#Può sanguinare.|Decide il paziente da solo#Serve un parere.
+Come eviti la prossima caduta?|Tappeti via, luce di notte e controllo dei farmaci#la casa conta molto.|Legandolo al letto#No.|Non si può#Si può fare molto.
+@punta
+Quale frattura dell’anca va operata presto?|Quasi tutte, entro due giorni#così si alza prima e rischia meno.|Nessuna#Stare a letto è pericoloso.|Solo quelle dei giovani#Negli anziani conta ancora di più.
+Un anziano operato all’anca è confuso di notte. Cosa fai?|Cerco dolore, infezione o farmaci, e lo rassicuro#è un delirio, spesso passa.|Lo lego#Peggiora.|Gli do un sonnifero forte#Può peggiorare.
+Cosa previeni con l’eparina dopo l’intervento?|I coaguli nelle gambe#insieme al movimento.|Il mal di denti#No.|Le rughe#No.
+@gomitobimbo
+Dopo una frattura del gomito il bambino non sente il dito indice. Cosa fai?|Lo scrivo e avviso subito l’ortopedico#un nervo può essere schiacciato.|Aspetto domani#Va controllato adesso.|Gli dico di non pensarci#No.
+La mano è rosa ma senza polso. Cosa fai?|Riduco in fretta e ricontrollo#spesso il polso torna.|Niente, è rosa#Va seguita da vicino.|Ingesso così#È pericoloso.
+Come lo tieni fermo e tranquillo?|Con un genitore vicino e il dolore ben coperto#poi la sedazione.|Con la forza#Si spaventa e si muove.|Con una promessa falsa#Non si fiderà più.
+`);
+
+  // quale raccolta usa ogni passaggio: si guarda il testo della domanda di partenza
+  const PASSO = [
+    [/anticoagulante\. Cosa non può/, 'subacuto'], [/girato sul suo peduncolo/, 'torsione'], [/Prima di aprire, cosa ricontrolli/, 'craniosala'], [/pressione nel muscolo sale/, 'compart'], [/battito del bambino rallenta/, 'cesareo'], [/^Cosa controlli prima di cominciare/, 'cesareo'],
+    [/^(Il paziente è in sala|Protesi d’anca)/, 'sala'], [/protesi sia stabile/, 'anca'], [/^Quale controllo decide l’urgenza/, 'gomitobimbo'], [/^Prima di ridurre/, 'riduzione'], [/^Il misuratore segna/, 'viti'], [/punta della vite/, 'punta'], [/nervo radiale/, 'radiale'],
+    [/^Trovi l’appendice/, 'appendice'], [/quali strutture/, 'colecisti'], [/ancora vivo/, 'vitalita'], [/Come scegli dove tagliare/, 'resezione'], [/^La tuba/, 'tuba'], [/cisti aperta|^La cisti/, 'cisti'], [/^La testa è impegnata/, 'parto'], [/^Piange forte/, 'nato'],
+    [/vieta il clisma/, 'invaginazione'], [/girato su se stesso/, 'volvolo'], [/vomita sangue/, 'sanguealto'], [/polmone è collassato/, 'pnx'], [/^Il cuore è compresso/, 'tamponade'], [/^La pressione è risalita/, 'tamponadedopo'], [/^C’è liquido attorno/, 'versamento'], [/^Hai tolto un litro/, 'liquidopolmone'],
+    [/^Vedi le corde/, 'intubazione'], [/^L’epiglottide/, 'epiglottite'], [/^Vedi il boccone/, 'soffocamento'], [/ha inalato/, 'corpobimbo'], [/inghiottire nemmeno/, 'esofago'], [/^Il contrasto mostra/, 'coronaria'], [/^Il flusso è tornato normale/, 'coronariadopo'], [/^Il flusso è tornato\./, 'stentchiuso'],
+    [/^Da dove porti la nuova valvola/, 'valvolaaccesso'], [/^Cosa guardi subito dopo/, 'valvoladopo'], [/^La pressione è alta\. Cosa chiedi/, 'aneurismaprima'], [/^Come verifichi il risultato/, 'aneurismadopo'], [/^Con che energia/, 'energia'], [/^Il cuore batte lentissimo/, 'bav'], [/via accessoria/, 'wpw'],
+    [/^La ferita è sporca/, 'lavaggio'], [/ferite da morso/, 'morso'], [/^Sanguina molto/, 'cuoio'], [/^L’amo/, 'amo'], [/^Come verifichi la riparazione/, 'tenuta'], [/^Ci sono bolle/, 'bolle'], [/^L’utero è duro/, 'lacerazione'], [/^Perde molto sangue dopo il parto/, 'postpartum'], [/^La placenta è ancora/, 'placenta'],
+    [/^Dopo l’apertura il muscolo/, 'muscolo'], [/^Cosa fai con il liquido aspirato/, 'artritecampione'], [/^Hai aspirato il pus/, 'ascessocervello'], [/^La cavità è pulita/, 'medicazione'], [/^La pressione è scesa\. Cosa lasci/, 'craniodopo'], [/^La protesi è cucita/, 'clamp'], [/^Come fai sedere/, 'naso'],
+    [/^Il paziente non urina|catetere è chiuso/, 'catetere'], [/^L’infezione corre/, 'fascite'], [/^Il tessuto malato/, 'fascitedopo'], [/^Il cordone è schiacciato/, 'prolasso'], [/^L’appendice è sana/, 'meckel'], [/chiuso da una massa/, 'tumore'], [/ispessito e stretto/, 'crohn'], [/^Il calcolo ha schiacciato/, 'ileobiliare'],
+  ];
+  const RITMI = { fa: 'fa', fascompenso: 'fa', wpw: 'wpw', tv: 'tv', tvcicatrice: 'tv', tsv: 'tsv', tsvgravida: 'tsv' };
+  const opz = r => r.slice(1).map((o, i) => { const [t, p] = o.split('#'); return [t, [1, .2, 0][i], i ? p : 'Giusto: ' + p]; });
+  function raccolta(c, p) { // nomi delle raccolte adatte a questo passaggio
+    if (p.n === 'Prima mossa' && p.a === 's13' && c.t === 'terapia') return (CASI[c.id] || []).map(k => ['t', k]);
+    if (/^Guarda il monitor/.test(p.x)) return RITMI[c.id] ? [['g', RITMI[c.id]]] : [];
+    const m = PASSO.find(r => r[0].test(p.x)); return m ? [['g', m[1]]] : [];
+  }
+  const domande = (c, p) => [{ x: p.x, opz: p.opz }, ...raccolta(c, p).flatMap(([q, k]) => (q === 't' ? TEMI : GESTI)[k].map(r => ({ x: r[0], opz: opz(r) })))];
+  // la domanda sulla vite cambia anche nei numeri
+  function vite(p) { const m = /segna (\d+) mm/.exec(p.x); if (!m) return p; const a = +m[1], v = a + 2 * Math.floor(Math.random() * 5) - 4, d = Math.max(4, Math.round(a * .16) * 2); return { ...p, x: p.x.replace(m[0], `segna ${v} mm`), opz: p.opz.map((o, i) => [`Una da ${i === 0 ? v + 2 : i === 1 ? v - d : v + d + 6} mm`, o[1], o[2]]) }; }
+
+  // memoria delle domande già viste: chiave separata, le partite salvate non cambiano
+  const CB = 'primo-turno-domande'; let viste = null;
+  const memoria = () => { if (viste) return viste; try { viste = JSON.parse(localStorage.getItem(CB) || '{}'); } catch { } if (!viste || typeof viste !== 'object' || Array.isArray(viste)) viste = {}; viste.n = +viste.n || 0; return viste; };
+  const sigla = t => { let h = 5381; for (const k of t.replace(/\d+/g, '')) h = (h * 33 ^ k.charCodeAt(0)) >>> 0; return h.toString(36); };
+  function scegli(c, passi) {
+    const V = memoria(), usate = new Set(), R = passi.map(p => {
+      if (!p.opz) return p; const L = domande(c, p).map(q => ({ ...q, k: sigla(q.x) })).filter(q => !usate.has(q.k)), min = Math.min(...L.map(q => V[q.k] || 0)), S = L.filter(q => (V[q.k] || 0) === min), q = S[Math.floor(Math.random() * S.length)]; if (!q) return p;
+      usate.add(q.k); V[q.k] = ++V.n; return vite({ ...p, x: q.x, opz: q.opz });
+    });
+    try { localStorage.setItem(CB, JSON.stringify(V)); } catch { } return R;
+  }
+  return { scegli, domande, TEMI, GESTI, CASI };
+})();
+if (typeof module !== 'undefined') module.exports = DOMANDE;
+</script>
+<script>
 // Musica ed effetti, generati al momento con Web Audio: nessun file da scaricare.
 // suona(nome) per gli effetti, battiti(fc) per il monitor in sala, trapano(si) mentre l'attrezzo lavora.
 const creaAudio = () => {
@@ -2685,7 +3602,7 @@ const AIUTO = {
       compra: ['Compra', 'Acquisti questo potenziamento per tutta la partita.', 'Costa il prezzo scritto sul tasto e non si può restituire.'],
     },
     'Minigiochi in sala': {
-      'opera:completi': ['Intervento completo', 'Fai tutti i passaggi: incisione, riduzione, viti, sutura, tracciati, farmaci. Per ogni gesto il punto interrogativo in sala spiega come si fa.', 'Il risultato sposta la riuscita fino a 20 punti in più o in meno.'],
+      'opera:completi': ['Intervento completo', 'Fai tutti i passaggi: incisione, riduzione, viti, sutura, tracciati, farmaci. Per ogni gesto il punto interrogativo in sala spiega come si fa. Le domande cambiano ogni volta: arrivano prima quelle che non hai ancora visto.', 'Il risultato sposta la riuscita fino a 20 punti in più o in meno.'],
       'opera:brevi': ['Intervento breve', 'Solo i tre passaggi decisivi.', 'Il risultato sposta la riuscita fino a 10 punti in più o in meno.'],
       'opera:salta': ['Salta', 'Nessun minigioco: decide il calcolo, con la riuscita stimata.', 'Dentro la sala il tasto “Salta” chiude l’intervento: i passaggi che mancano valgono la metà.'],
     },
@@ -3645,7 +4562,7 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
   function opera(id, m) {
     const p = E.paz(id), c = E.caso(p); if (m === 'salta' || p.op) return concludiCura(id); const r = E.apriSala(id, m); if (!r.ok) return avviso(r.m, 0); salva();
     const G = PASSI(c), d = E.dif(), lv = E.liv(c.t === 'terapia' ? 'clinica' : 'mano'); if (fin.open) { aperto = null; fin.close(); }
-    AUDIO.battiti(p.stab < 50 ? 118 : 84); SALA.apri({ titolo: `${c.cura}`, passi: m === 'brevi' ? G.brevi : G.passi, tol: d.tol * (1 + .06 * lv), cieco: d.cieco, sangue: pref.sangue, par: [[`FC ${p.stab < 50 ? 118 : 84}`, p.stab < 50], [`SpO₂ ${p.stab < 50 ? 92 : 98}%`, p.stab < 50], [`PA ${p.stab < 50 ? '92/54' : '124/72'}`, p.stab < 50]], fine(media) { E.chiudiSala(id, media); concludiCura(id); } });
+    AUDIO.battiti(p.stab < 50 ? 118 : 84); SALA.apri({ titolo: `${c.cura}`, passi: DOMANDE.scegli(c, m === 'brevi' ? G.brevi : G.passi), tol: d.tol * (1 + .06 * lv), cieco: d.cieco, sangue: pref.sangue, par: [[`FC ${p.stab < 50 ? 118 : 84}`, p.stab < 50], [`SpO₂ ${p.stab < 50 ? 92 : 98}%`, p.stab < 50], [`PA ${p.stab < 50 ? '92/54' : '124/72'}`, p.stab < 50]], fine(media) { E.chiudiSala(id, media); concludiCura(id); } });
   }
 
   // ---------- intelligenza artificiale: un passo ogni pochi secondi, solo nei compiti permessi ----------
