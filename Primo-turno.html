@@ -219,6 +219,14 @@ dialog #avviso{position:fixed;top:auto;bottom:24px;z-index:5}
 #bimbi{grid-auto-rows:max-content}
 @media (max-height:480px){#bimbi .vista{max-height:120px}}
 @media (max-width:350px){#bimbi .due .b{padding-inline:4px;font-size:14px}#bimbi .io{padding-inline:10px;gap:10px}#bimbi .io > svg{width:70px;height:70px}}
+#bimbi .casella{display:grid;grid-template-rows:1fr auto;gap:6px;justify-items:center}#bimbi .casella .opz{width:100%}#bimbi .dimmi{width:52px;min-height:44px;padding:6px;border-radius:22px;display:grid;place-items:center;color:#1f7a8c}#bimbi .casella .dimmi svg{width:28px;height:28px}
+#bimbi .figure .opz{padding:8px 3px 10px;overflow-wrap:anywhere;hyphens:auto}#bimbi .figure .opz svg{width:100%;height:auto;max-width:150px;background:#fff;border-radius:16px}
+#bimbi .opz.parla{outline:5px solid #ffc629}#bimbi .male{animation:male 1s infinite alternate}@keyframes male{to{transform:scale(1.18)}}
+#bimbi .ico{display:flex;align-items:center;justify-content:center;gap:12px}#bimbi .ico svg{width:38px;height:38px;flex:none}#bimbi .ico[data-b=avanti] svg{background:#fff;border-radius:50%;padding:5px}#bimbi .fondo i{font-style:normal}
+#bimbi .fig .disegno{width:74px;height:74px}#bimbi button.fig{padding:8px 4px}
+@media(prefers-reduced-motion:reduce){#bimbi .male{animation:none}}
+#bimbi .casella b{font-size:15px;line-height:1.15}
+@media(max-width:350px){#bimbi .casella b{font-size:13px}#bimbi .casella .opz{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -2874,11 +2882,237 @@ dente|7f|È caduto un dente e c’è un po’ di sangue!|lucina|Vuoi guardare in
 if (typeof module !== 'undefined') module.exports = BIMBI;
 </script>
 <script>
+// Versione bambini: una figura per ogni risposta, così si gioca anche senza saper leggere.
+// Riga: risposta|disegno e punto|simbolo accanto|faccia o dettagli. Riquadro 100 x 100.
+const FIGURE = (() => {
+  const P = '#f3c6a0', PS = '#d99a6c', CAP = '#6b3d1e', R = '#e0322b', B = '#24505f';
+  const L = (d, c, w, x = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`, C = (x, y, r, f, k = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${k}/>`;
+  const male = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><g class="male">${L('M0-15v-6M0 15v6M-15 0h-6M15 0h6M-11-11l-4-4M11 11l4 4M-11 11l-4 4M11-11l4-4', '#ff9d00', 3.5)}${C(0, 0, 11, R, 'opacity=".45"')}${C(0, 0, 6, R)}</g></g>`;
+  const emo = (e, x, y, s) => `<text x="${x}" y="${y + s * .36}" font-size="${s}" text-anchor="middle">${e}</text>`;
+  const SEGNI = {
+    rotto: `<g transform="translate(81 81) rotate(-35)"><path d="M-13-4h10l-3 4 4 4H-13zM13-4H4l-4 4 3 4h10z" fill="#fff" stroke="${B}" stroke-width="2" stroke-linejoin="round"/>${[[-13, -4], [-13, 4], [13, -4], [13, 4]].map(p => C(...p, 4.2, '#fff', `stroke="${B}" stroke-width="2"`)).join('')}${L('M0-12v-4M-6-10l-2-4M6-10l2-4', R, 2.5)}</g>`,
+    germe: `<g transform="translate(81 81)">${L('M0-13v26M-13 0h26M-9-9l18 18M-9 9l18-18', '#2e8b57', 3)}${C(0, 0, 9, '#57c785')}${C(-3, -2, 1.7, '#12402a')}${C(3, -2, 1.700, '#12402a')}${L('M-3 4q3-3 6 0', '#12402a', 1.800)}</g>`,
+    giu: L('M81 70v20M73 83l8 8 8-8', R, 5), su: L('M81 92V72M73 79l8-8 8 8', R, 5), si: L('M72 81l6 7 12-14', '#2b9a52', 6), no: C(81, 81, 11, 'none', `stroke="${R}" stroke-width="4"`) + L('M73 73l16 16', R, 4),
+    sassi: C(76, 84, 6, '#b99355', 'stroke="#7d5c28" stroke-width="2"') + C(87, 83, 5, '#cfab6d', 'stroke="#7d5c28" stroke-width="2"') + C(81, 74, 5, '#cfab6d', 'stroke="#7d5c28" stroke-width="2"'),
+    moneta: C(81, 81, 11, '#ffc629', 'stroke="#b97d00" stroke-width="3"') + `<text x="81" y="86" font-size="14" font-weight="800" text-anchor="middle" fill="#8a5a00">1</text>`,
+    sete: `<path d="M81 68c6 8 9 12 9 17a9 9 0 0 1-18 0c0-5 3-9 9-17z" fill="#4fb3e8"/>` + L('M71 71l20 21', R, 4),
+    tappo: `<path d="M71 84q-2-12 9-12 13-1 13 8t-10 9q-9 1-12-5z" fill="#8f1d2b"/>`,
+    fulmine: `<path d="M84 67L72 83h8l-3 13 13-17h-8z" fill="#ffc629" stroke="#c98f00" stroke-width="2" stroke-linejoin="round"/>`,
+  };
+  const segno = b => !b ? '' : C(81, 81, 18, '#fff', 'stroke="#bfd7df" stroke-width="2"') + (SEGNI[b] || emo(b, 81, 81, 22));
+
+  // ---- facce
+  const occhi = (x, y, k) => k.includes('z') || k.includes('h') ? L(`M${x - 11} ${y}q4 3 7 0M${x + 4} ${y}q4 3 7 0`, '#26303a', 2.4) : C(x - 7, y, k.includes('p') ? 3.6 : 2.6, '#26303a') + C(x + 7, y, k.includes('p') ? 3.6 : 2.6, '#26303a') + (k.includes('p') ? C(x - 6, y - 1, 1.2, '#fff') + C(x + 8, y - 1, 1.2, '#fff') : '');
+  const bocca = (x, y, k) => k.includes('c') ? L(`M${x - 6} ${y}q6 7 12 0`, '#8c2f22', 2.6) : k.includes('p') ? `<ellipse cx="${x}" cy="${y + 2}" rx="3.500" ry="4.500" fill="#8c2f22"/>` : k.includes('z') ? L(`M${x - 3} ${y + 2}h6`, '#8c2f22', 2.4) : L(`M${x - 6} ${y + 4}q6-7 12 0`, '#8c2f22', 2.6);
+  const macchie = (N, c, r) => N.map(p => C(...p, r, c)).join('');
+  const PUNTI = [[39, 24], [61, 25], [42, 35], [59, 36], [50, 20], [45, 55], [56, 60], [48, 68], [36, 62], [65, 64]];
+  // bambino intero: la mano va sul punto che fa male
+  const DOVE = { testa: [60, 14], guancia: [63, 36], bocca: [52, 38], naso: [50, 30], gola: [50, 48], orecchio: [70, 27], petto: [45, 57], pancia: [50, 67], basso: [42, 72], milza: [59, 63], spalla: [65, 52], braccio: [79, 50], polso: [87, 42] };
+  function omino(d, k, f) {
+    const p = DOVE[d], pelle = k.includes('g') ? '#ffd84d' : k.includes('r') ? '#f0897a' : k.includes('b') ? '#a9cdea' : k.includes('v') ? '#c7dc9b' : k.includes('w') ? '#f7e8dc' : P, braccio = (x, y, X, Y, cx, cy) => L(`M${x} ${y}Q${cx} ${cy} ${X} ${Y}`, pelle, 7);
+    let sx = braccio(37, 54, 30, 74, 29, 62), dx = braccio(63, 54, 70, 74, 71, 62);
+    if (['pancia', 'basso', 'milza'].includes(d)) { sx = braccio(37, 54, p[0] - 5, p[1] + 1, 26, 68); dx = braccio(63, 54, p[0] + 5, p[1] + 1, 74, 68); }
+    else if (['testa', 'orecchio', 'guancia'].includes(d)) dx = braccio(63, 54, p[0] + 5, p[1] + 2, 82, 46);
+    else if (['bocca', 'gola', 'petto', 'naso'].includes(d)) sx = braccio(37, 54, p[0] - 3, p[1] + 3, 24, 60);
+    else if (d === 'spalla') sx = braccio(37, 54, 60, 54, 44, 72); else if (d === 'braccio') dx = braccio(63, 54, 90, 40, 76, 57); else if (d === 'polso') dx = braccio(63, 54, 92, 36, 78, 57);
+    if (k.includes('h')) { sx = braccio(37, 54, 42, 27, 24, 42); dx = braccio(63, 54, 58, 27, 76, 42); }
+    const testa = (k.includes('d') ? C(50, 27, 20, CAP) : C(50, 28, 19, pelle) + C(31, 30, 3.5, pelle) + C(69, 30, 3.5, pelle) + `<path d="M30 27C28 8 40 5 50 5s22 3 20 22c-5-3-8-7-10-10-8 5-20 5-30 10z" fill="${CAP}"/>`);
+    const gonfia = k.includes('G') ? `<ellipse cx="50" cy="66" rx="19" ry="14" fill="#3d8fd1"/>` : '';
+    return (f ? `<path d="M29 28C28 4 72 4 71 28l5 26q-6 4-13 2H37q-7 2-13-2z" fill="${CAP}"/>` : '') + L('M43 76v16M57 76v16', '#2f5673', 9) + L('M41 94h-3M59 94h3', B, 6) + `<path d="M35 54q0-7 8-7h14q8 0 8 7v24H35z" fill="#3d8fd1"/>` + gonfia + (k.includes('d') ? '' : `<path d="M45 44h10v6H45z" fill="${pelle}"/>`) + testa
+      + (k.includes('d') ? '' : occhi(50, 28, k) + bocca(50, 36, k)) + (k.includes('m') ? macchie(PUNTI, R, 2.4) : '') + (k.includes('l') ? macchie([[38, 32], [42, 34], [40, 36], [58, 34], [62, 32], [61, 36]], '#b0653a', 1.3) : '')
+      + (k.includes('n') ? L('M47 33v5', R, 3.500) + C(47, 41, 2.600, R) : '') + (k.includes('B') ? C(60, 9, 7, P, `stroke="${R}" stroke-width="3"`) : '') + (k.includes('L') ? [[40, 12], [52, 9], [62, 16]].map(([x, y]) => L(`M${x - 4} ${y - 3}l8 6M${x - 4} ${y + 3}l8-6`, '#2b1608', 1.4) + `<ellipse cx="${x}" cy="${y}" rx="2.600" ry="3.600" fill="#ffcf3f"/>`).join('') : '') + (k.includes('N') ? C(47, 33, 3.500, '#2b7de0') : '')
+      + (k.includes('s') ? L('M24 18v6M20 30v5M78 20v6', '#4fb3e8', 3.500) : '') + sx + dx + (p && !k.includes('x') ? male(...p, .72) : k.includes('d') && !k.includes('x') ? male(50, 66, .85) : '');
+  }
+  // ---- primi piani
+  const PELLE = `<rect x="6" y="14" width="88" height="66" rx="16" fill="${P}"/>`;
+  const F = {
+    omino,
+    gamba(d) { return `<g transform="translate(-13 0)">${F._gamba(d)}</g>`; },
+    _gamba(d) { const q = { anca: [40, 13], coscia: [42, 32], ginocchio: [42, 47], polpaccio: [40, 63], caviglia: [41, 80], piede: [60, 88] }[d]; return L('M40 8L42 46 40 82', P, 21) + L('M42 85h26', P, 15) + `<path d="M24 0h34l-3 20H28z" fill="#2f5673"/>` + L('M35 47q7 5 14 0', PS, 2.500) + L('M66 80v5M71 81v5', PS, 2) + (q ? male(...q, .9) : ''); },
+    mano(d) { return `<path d="M30 96V52q0-6 5-6h30q8 0 8 9v41z" fill="${P}"/>` + L('M36 50V22M47 48V13M58 48V16M68 52V26', P, 10) + L('M32 66L15 50', P, 10) + (d === 'spina' ? `<path d="M52 2L46 26l-4-3z" fill="#7a4b22" stroke="#4d2c10"/>` + male(47, 24, .6) : d === 'verruca' ? C(47, 24, 5, '#b98260', 'stroke="#7e4e33" stroke-width="2"') : d === 'morso' ? macchie([[44, 64], [51, 61], [58, 64], [46, 74], [56, 74]], R, 2.600) : male(47, 20, .72)); },
+    piede() { return `<path d="M28 0h30v52q22 8 30 22 3 14-10 14H36q-10 0-10-12z" fill="${P}"/>` + `<path d="M76 72q8 0 9 8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>` + male(78, 73, .8); },
+    osso(d) { const u = (y, k) => `<g transform="translate(50 ${y}) rotate(-20) scale(${k})" fill="#fff" stroke="${B}" stroke-width="3" stroke-linejoin="round"><path d="M-34-7h28l-6 7 7 7h-29zM34-7H8L1 0l7 7h26z"/>${[[-36, -7], [-36, 7], [36, -7], [36, 7]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="8"/>`).join('')}</g>`; return d === 'due' ? u(32, .85) + u(70, .85) : u(54, 1.05) + L('M46 22v-10M34 26l-6-8M58 26l6-8', R, 4); },
+    cuore(d) { return `<path d="M50 90C10 63 12 20 34 20q12 0 16 13 4-13 16-13c22 0 24 43-16 70z" fill="${d === 'fermo' ? '#9aa7ad' : '#e0322b'}"/>` + (d === 'fermo' ? L('M20 50h60', '#fff', 5) : occhi(50, 46, d === 'bene' ? 'c' : d === 'stanco' ? 'z' : 's') + bocca(50, 57, d === 'bene' ? 'c' : 's')) + (d === 'porta' ? '' : ''); },
+    cervello(d) { return `<path d="M48 16c-16-8-30 3-28 15-14 5-14 26-3 31-3 17 13 27 23 21 4 6 8 5 8 0zM52 16c16-8 30 3 28 15 14 5 14 26 3 31 3 17-13 27-23 21-4 6-8 5-8 0z" fill="#f29cb0" stroke="#c9627c" stroke-width="3"/>` + L('M30 36q8 0 8 9M68 34q-7 2-7 10M28 62q9 2 11-6M70 62q-8 1-10-7', '#c9627c', 3) + (d === 'buio' ? `<path d="M52 16c16-8 30 3 28 15 6 3 9 9 9 15l-37 2z" fill="#5b6470" opacity=".85"/>` : ''); },
+    polmoni(d) { const c = d === 'fumo' ? '#77706c' : '#f29cb0'; return L('M50 8v26M50 34l-12 10M50 34l12 10', '#c9627c', 6) + `<path d="M42 32c-16-4-30 22-30 44 0 14 32 12 32-2zM58 32c16-4 30 22 30 44 0 14-32 12-32-2z" fill="${c}" stroke="#a84b64" stroke-width="3"/>` + (d === 'acqua' ? `<path d="M13 64q8-6 16 0t15 0v10c0 14-32 16-32 2zM87 64q-8-6-16 0t-15 0v10c0 14 32 16 32 2z" fill="#4fb3e8"/>` : d === 'fumo' ? macchie([[26, 56], [33, 68], [70, 54], [76, 70]], '#3a3634', 4) : ''); },
+    pelle(d) { return PELLE + (d === 'taglio' ? L('M18 47h64', R, 7) + L('M30 36v22M43 36v22M57 36v22M70 36v22', B, 3) : d === 'bolla' ? C(50, 47, 22, '#f0897a') + C(50, 47, 14, '#ffe9a8') : d === 'neo' ? C(50, 47, 6, '#6b3d1e') : d === 'livido' ? `<path d="M30 48q2-20 20-18 24-2 22 18-2 20-22 17-20 2-20-17z" fill="#7a5ea8" opacity=".8"/>` : d === 'pallina' ? C(50, 47, 21, '#f7d9bd', `stroke="${PS}" stroke-width="3"`) + L('M39 41q4-7 10-7', '#fff', 4) : ''); },
+    pancione(d) { return `<path d="M50 6C20 6 8 30 8 52s16 42 42 42 42-20 42-42S80 6 50 6z" fill="#f7b9a0" stroke="#e08f72" stroke-width="3"/><ellipse cx="50" cy="54" rx="32" ry="33" fill="#ffe3d6"/>` + ({ uno: bimbo(50, 54, 1), giu: `<g transform="rotate(180 50 54)">${bimbo(50, 54, 1)}</g>`, due: bimbo(36, 54, .72) + bimbo(64, 54, .72), vuoto: '', seduto: bimbo(50, 48, 1) + L('M40 74h22', '#c98a3b', 5) + L('M42 76v8M60 76v8', '#c98a3b', 4) }[d] ?? emo(d, 50, 54, 40)); },
+    neonato(k) { const c = k.includes('g') ? '#ffd84d' : k.includes('r') ? '#f0897a' : P; return `<path d="M28 54q22-16 44 0l6 30q-28 18-56 0z" fill="#bfe3f0" stroke="#7fb8cc" stroke-width="3"/>` + L('M32 66q18 12 36 0', '#7fb8cc', 3) + C(50, 34, 24, c) + L('M46 9q8-3 7 6', CAP, 3.500) + occhi(50, 34, k) + (k.includes('a') ? L('M38 27l8 4M62 27l-8 4', '#26303a', 3) : '') + (k.includes('o') ? `<ellipse cx="50" cy="45" rx="6" ry="7" fill="#8c2f22"/>` : bocca(50, 44, k)); },
+    viso(d) { return C(50, 50, 40, P) + `<path d="M10 46C8 12 36 8 50 8s42 4 40 38c-10-6-16-14-20-20-16 10-40 8-60 20z" fill="${CAP}"/>` + (d === 'mezzo' ? C(36, 50, 4.500, '#26303a') + L('M58 53q7 3 13 0', '#26303a', 3.500) + L('M34 68q8 6 16 3 8-1 14 8', '#8c2f22', 4) : d === 'dente' ? C(35, 50, 4, '#26303a') + C(65, 50, 4, '#26303a') + '<path d="M28 62h44q-3 22-22 22T28 62z" fill="#8c2f22"/><path d="M33 62h9v8h-9zM43 62h5v8h-5zM58 62h9v8h-9z" fill="#fff"/>' : d === 'nuovo' ? C(35, 50, 4, '#26303a') + C(65, 50, 4, '#26303a') + '<path d="M28 62h44q-3 22-22 22T28 62z" fill="#8c2f22"/><path d="M44 62h12v11H44z" fill="#fff"/>' : C(35, 50, 4, '#26303a') + C(65, 50, 4, '#26303a') + L('M43 63q3-5 7-2 4-3 7 2', PS, 3) + (d === 'perlina' ? C(54, 61, 6, '#2b7de0', 'stroke="#fff" stroke-width="2"') : L('M45 64v13M55 64v9', R, 5)) + L('M40 82q10-7 20 0', '#8c2f22', 4)); },
+    occhio() { return '<path d="M4 50Q50 6 96 50 50 94 4 50z" fill="#fff" stroke="#24505f" stroke-width="4"/>' + C(50, 50, 19, '#8a5a2b') + C(50, 50, 9, '#1c1410') + C(56, 44, 4, '#fff') + macchie([[26, 47], [33, 60], [72, 40], [70, 60], [22, 55]], '#d2a55c', 4) + L('M14 46l8 2M16 58l9-4M86 46l-8 2', R, 2); },
+    goccia(d) { return `<path d="M50 6c22 30 32 40 32 56a32 32 0 0 1-64 0C18 46 28 36 50 6z" fill="${d === 'poca' ? '#fff' : '#d62839'}" stroke="#a81c2c" stroke-width="4"/>` + (d === 'poca' ? '<path d="M22 74h56a30 30 0 0 1-56 0z" fill="#d62839"/>' : ''); },
+    steso(k) { return `<rect x="4" y="66" width="92" height="12" rx="5" fill="#8fb8c6"/>` + L('M10 78v12M90 78v12', B, 6) + `<path d="M36 44h48q8 0 8 8v14H36z" fill="#3d8fd1"/>` + C(24, 51, 16, P) + `<path d="M9 54C4 36 16 32 24 33q-10 6-10 22z" fill="${CAP}"/>` + (k.includes('o') ? C(21, 46, 2.500, '#26303a') + C(31, 46, 2.500, '#26303a') : occhi(26, 48, 'z')) + bocca(26, 56, k); },
+    solo(e) { return emo(e, 50, 48, 62); },
+  };
+  const bimbo = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${L('M2 4q16 2 12 16-4 8-14 5', P, 13)}${C(-6, -10, 14, P)}${L('M-14-10q3 3 6 0M-5-10q3 3 6 0', '#26303a', 2)}${L('M-10-4q3 3 7 0', '#8c2f22', 2)}</g>`;
+  const T = {}; `
+Polso rotto|omino polso|rotto
+Raffreddore|omino naso|🤧|sx
+Mal di pancia|omino pancia
+Caviglia storta|gamba caviglia
+Gamba rotta|gamba polpaccio|rotto
+Mal di denti|omino guancia|🦷
+Spalla fuori posto|omino spalla
+Livido|pelle livido
+Febbre|omino testa|🌡️|r
+Osso dell’anca rotto|gamba anca|rotto
+Piede addormentato|gamba piede|💤
+Crampo|gamba polpaccio|fulmine
+Dito schiacciato|mano dito|🚪
+Dito rotto|mano dito|rotto
+Puntura di zanzara|omino braccio|🦟
+Muscolo della schiena bloccato|omino|fulmine|d
+Schiena rotta|omino|rotto|d
+Tosse|omino bocca|💨|x
+Zaino troppo pesante|omino|🎒|d
+Scottatura|omino braccio|🔥
+Morbillo|omino|🌡️|mr
+Allergia|omino|🥜|m
+Varicella|omino|germe|m
+Dolori della crescita|gamba ginocchio|📏
+Ossa rotte|osso due
+Osso rotto|osso
+Influenza|steso|🌡️|s
+Cuore dopo la corsa|cuore bene|🏃
+Cuore malato|cuore male|germe
+Mal di gola|omino gola
+Infarto|omino petto|fulmine
+Singhiozzo|omino bocca|🫧|px
+Cuore troppo lento|cuore stanco|🐌
+Cuore troppo veloce|cuore male|🐇
+Paura del buio|omino|🌙|p
+Pressione alta|cuore male|su
+Fruscio innocuo|cuore bene|🎵
+Porticina del cuore rovinata|cuore male|🚪
+Cuore stanco|cuore stanco|🔋
+Scarpe piccole|gamba piede|👟
+Svenimento per il caldo|steso|☀️|s
+Cuore sano|cuore bene|si
+Bernoccolo|omino testa||Bx
+Testa rotta|omino testa|🩹
+Mal di testa forte|omino testa|fulmine
+Ictus|cervello buio|fulmine
+Braccio stanco|omino braccio|💤|x
+Epilessia|cervello|✨
+Freddo|omino|❄️|p
+Paura|omino|👻|p
+Formiche vere|gamba|🐜
+Piede rotto|gamba piede|rotto
+Memoria stanca|cervello|❓
+Sonno|omino|💤|z
+Ha sonno|omino|💤|z
+Occhiali rotti|solo 👓|no
+Nervo della faccia stanco|viso mezzo
+Granellino fuori posto|omino orecchio|🌀
+Mal di mare|omino pancia|⛵|vx
+Nervi sani|gamba|si
+Ginocchio rotto|gamba ginocchio|rotto
+Poco sonno|omino|🌙|z
+Malattia rara|omino|❓
+Appendicite|omino basso|germe
+Troppe caramelle|omino pancia|🍬|x
+Sassolini nella pancia|omino pancia|sassi
+Fame|omino pancia|🍽️|x
+Ernia|omino basso|🎈
+Taglio da cucire|pelle taglio|🧵
+Bolla con i germi|pelle bolla|germe
+Neo|pelle neo
+Milza ferita|omino milza|🩹
+Pallina di grasso|pelle pallina
+Germi|solo 🦠
+Intestino annodato|omino pancia|🪢
+Troppa aria nel letto|solo 🛏️|🎈
+Spina nel dito|mano spina
+Verruca|mano verruca
+Unghia che punge|piede
+Puntura di ape|omino braccio|🐝
+Mal d’orecchio|omino orecchio|👂
+Mal di piedi|gamba piede
+Mal di gola con i germi|omino gola|germe
+Dente nuovo|viso nuovo|✨
+Lentiggini|omino|si|lc
+Caldo d’estate|omino|☀️|cs
+Virus della pancia|omino pancia|germe|v
+Asma|omino petto|💨
+Pidocchi|omino testa||Lx
+Perlina nel naso|viso perlina
+Naso rotto|omino naso|rotto
+Sta bene, è solo emozionata|omino petto|💓|cx
+Germi nei polmoni|polmoni|germe
+Allergia ai gatti|omino naso|🐱|sx
+Diabete|goccia|🍬
+Troppo sole|omino|☀️|r
+Poco ferro|goccia poca|🧲
+Troppo zucchero|omino|🍭
+Allergia ai fiori|omino naso|🌼|sx
+Sassolino nella pipì|solo 🚽|sassi
+Costola rotta|omino petto|rotto
+Stomaco irritato|omino pancia|🔥
+Polmonite|polmoni|🌡️
+Poca acqua nel corpo|omino|sete|w
+Polmoni rovinati dal fumo|polmoni fumo|🚬
+Tappo di sangue nella gamba|gamba polpaccio|tappo
+Bambino che cresce bene|pancione uno|si
+È ora di nascere|pancione giu|⏰
+Mal di schiena|omino||d
+Ha mangiato troppo|omino pancia|🍝|Gx
+Bambino seduto|pancione seduto
+Due bambini|solo 👧|👦
+Niente bambino|pancione vuoto|no
+Due gemelli|pancione due
+Un pallone|pancione ⚽
+Troppa pasta|pancione 🍝
+Neonato sano|neonato|si|c
+Neonato raffreddato|neonato|🤧|r
+Neonato arrabbiato|neonato||aro
+Neonato giallo|neonato||gc
+Ha mangiato limoni|omino bocca|🍋|x
+Nausea dell’attesa|pancione uno|🤢
+Neonato con fame|neonato|🍼|o
+Neonato malato|neonato|💊|s
+Neonato che canta|neonato|🎵|oc
+Calcetti del bambino|pancione uno|🦶
+Singhiozzo della mamma|omino bocca|🫧|px
+Neonato con sonno|neonato|💤|z
+Neonato con febbre|neonato|🌡️|r
+Neonato con la tosse|neonato|💨|o
+Cuore fermo|cuore fermo
+Sta dormendo|steso|💤|c
+Fa uno scherzo|omino|🤡|c
+Poco ossigeno|polmoni|giu
+Troppo caldo|omino|🔥|rs
+Troppo fumo respirato|polmoni fumo|🔥
+Troppo freddo|omino|❄️|bp
+Acqua nei polmoni|polmoni acqua|🌊
+Sonno dopo l’operazione|steso|🏥|c
+Sonno per noia|omino|🥱|z
+Poco sangue|goccia poca
+Poco zucchero|solo 🍬|giu
+Poca voglia|omino|👎
+Germi nel sangue|goccia|germe
+Si sta svegliando|steso|⏰|oc
+Ha gli occhi chiusi per gioco|omino|🎈|hc
+Allergia forte|omino gola|🥜|m
+Paura delle api|omino|🐝|p
+Ginocchio sbucciato|gamba ginocchio|🩹
+Sangue dal naso|viso sangue
+Morso di cane|mano morso|🐶
+Monetina nello stomaco|omino pancia|moneta
+Sabbia nell’occhio|occhio
+Occhiali sporchi|solo 👓|🟤
+Dente da latte caduto|viso dente|🦷
+Lingua rotta|solo 👅|no`.trim().split('\n').forEach(r => { const [n, d, b, k = ''] = r.split('|'), i = d.indexOf(' '); T[n] = i < 0 ? [d, k, b, k] : [d.slice(0, i), d.slice(i + 1), b, k]; });
+  const disegno = (n, f) => { const v = T[n]; return v ? `<svg viewBox="0 0 100 100" class="disegno" aria-hidden="true">${v[0] === 'omino' ? omino(v[1] === v[3] ? '' : v[1], v[3], f) : F[v[0]](v[1])}${segno(v[2])}</svg>` : ''; };
+  return { T, disegno };
+})();
+if (typeof module !== 'undefined') module.exports = FIGURE;
+</script>
+<script>
 // Versione bambini: una partita a parte, senza turni e senza sconfitte. Usa i casi di bimbi-casi.js.
 // Ha il suo salvataggio (primo-turno-bimbi) e non tocca le partite dei grandi.
 const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   const { STRUMENTI, REP, CASI } = BIMBI, CB = 'primo-turno-bimbi';
-  let D = { f: 0, voce: 0, s: {} }; try { D = { ...D, ...JSON.parse(localStorage.getItem(CB) || '{}') }; } catch { } if (!D.s || typeof D.s !== 'object') D.s = {};
+  let D = { f: 0, voce: 1, s: {} }; try { D = { ...D, ...JSON.parse(localStorage.getItem(CB) || '{}') }; } catch { } if (!D.s || typeof D.s !== 'object') D.s = {}; if (!D.figure) { D.figure = 1; D.voce = 1; } // con le figure la voce parte accesa
   const salva = () => { try { localStorage.setItem(CB, JSON.stringify(D)); } catch { } };
   const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), a = (n, t, cl = '', x = '') => `<button type="button" data-b="${n}" class="${cl}"${x}>${t}</button>`;
   const NOMI = { m: ['Leo', 'Pietro', 'Omar', 'Tommaso', 'Luca', 'Samuele', 'Nino', 'Diego'], f: ['Gaia', 'Emma', 'Amina', 'Sofia', 'Marta', 'Bianca', 'Zoe', 'Rosa'] };
@@ -2924,24 +3158,31 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
 
   // ---------- voce ----------
   const zitto = () => { try { speechSynthesis.cancel(); } catch { } };
-  function leggi(t) { try { zitto(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ').replace(/[()]/g, '')); u.lang = 'it-IT'; u.rate = .92; const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('it')); if (v) u.voice = v; speechSynthesis.speak(u); } catch { } }
+  const voceIt = t => { const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ').replace(/[()]/g, '')); u.lang = 'it-IT'; u.rate = .92; const v = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-').startsWith('it')); if (v) u.voice = v; return u; };
+  function leggi(t) { try { zitto(); casa.querySelectorAll('.parla').forEach(b => b.classList.remove('parla')); speechSynthesis.speak(voceIt(t)); } catch { } }
+  const ALTO = '<path d="M6 18v12h8l11 9V9L14 18z" fill="currentColor"/><path d="M32 16q6 8 0 16M38 10q10 14 0 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>';
+  // le risposte si leggono una alla volta, e la figura letta si illumina
+  function leggiOpz() { if (!haVoce) return; [...casa.querySelectorAll('.opz')].forEach((b, i) => { try { const u = voceIt(opzNome(i)); u.onstart = () => b.classList.add('parla'); u.onend = u.onerror = () => b.classList.remove('parla'); speechSynthesis.speak(u); } catch { } }); }
+  const opzNome = i => passo === 1 ? STRUMENTI[opz[i]][0] : opz[i];
+  const carta = (n, dis, t, i) => `<div class="casella">${a(n, dis + `<b>${t}</b>`, 'opz', ` data-i="${i}"`)}${haVoce ? a('dimmi', S(ALTO), 'dimmi', ` data-i="${i}" aria-label="Leggi: ${t}"`) : ''}</div>`;
   const haVoce = 'speechSynthesis' in window;
 
   // ---------- schermate ----------
   const quante = r => CASI.filter(x => x.rep === r && D.s[x.id]).length, dott = () => `<svg viewBox="4 6 56 58" aria-hidden="true">${volto({ asp: 6, f: D.f, c: '#fff', sotto: '#1f7a8c' })}</svg>`;
   const alto = (tit, sotto, ind, legge = 1) => `<header>${a(ind, S('<path d="M30 10L15 24l15 14" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'), 'tondo', ' aria-label="Indietro"')}<div><h1>${tit}</h1>${sotto ? `<p>${sotto}</p>` : ''}</div>${haVoce && legge ? a('leggi', S('<path d="M8 19h8l10-9v28l-10-9H8z" fill="currentColor"/><path d="M32 17q6 7 0 14M37 11q11 13 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'), 'tondo', ' aria-label="Leggi ad alta voce"') : ''}${a('come', '?', 'tondo q', ' aria-label="Come si gioca"')}</header>`;
-  function mostra(h, t = '', su = 1) { gioco?.ferma(); gioco = null; casa.innerHTML = h; detto = t; if (su) casa.scrollTop = 0; if (D.voce && t) leggi(t); }
+  function mostra(h, t = '', su = 1) { gioco?.ferma(); gioco = null; casa.innerHTML = h; detto = t; if (su) casa.scrollTop = 0; if (D.voce && t) leggiTutto(); }
+  const leggiTutto = () => { leggi(detto); if (schermo === 'caso' && (passo === 1 || passo === 2)) leggiOpz(); };
   function reparti() {
     schermo = 'casa'; c = null; const n = Object.keys(D.s).length;
     mostra(alto('Piccoli dottori', 'Chi vuoi aiutare oggi?', 'esci') + `<div class="io">${dott()}<div><b>${n ? `Hai aiutato ${n} ${n === 1 ? 'paziente' : 'pazienti'} su ${CASI.length}` : 'Ciao! Scegli un reparto'}</b><div class="barra"><i style="width:${n / CASI.length * 100}%"></i></div><div class="due">${a('sono', 'Dottore', D.f ? '' : 'si', ` data-f="0" aria-pressed="${!D.f}"`)}${a('sono', 'Dottoressa', D.f ? 'si' : '', ` data-f="1" aria-pressed="${!!D.f}"`)}</div></div></div><div class="griglia">${Object.entries(REP).map(([k, r]) => a('rep', `${S(RI[k])}<b>${r[0]}</b><small>${quante(k) === 10 ? 'Tutti guariti!' : quante(k) + ' su 10'}</small>`, 'rep', ` data-k="${k}" style="--c:${r[2]}"`)).join('')}</div><div class="fondo">${a('album', stella(1) + 'Le mie stelle')}${haVoce ? a('voce', 'Lettura automatica: ' + (D.voce ? 'sì' : 'no'), D.voce ? 'si' : '', ` aria-pressed="${!!D.voce}"`) : ''}</div>`, 'Chi vuoi aiutare oggi? Scegli un reparto.');
   }
   function album() {
     schermo = 'album'; const tot = Object.values(D.s).reduce((x, y) => x + y, 0);
-    mostra(alto('Le mie stelle', `${tot} stelle su ${CASI.length * 3}`, 'casa', 0) + `<div class="album">${Object.entries(REP).map(([k, r]) => `<section style="--c:${r[2]}"><h2>${S(RI[k])}${r[0]}</h2><div>${CASI.filter(x => x.rep === k).map(x => D.s[x.id] ? a('rifai', `<span>${x.nome}</span><i>${[1, 2, 3].map(i => stella(i <= D.s[x.id])).join('')}</i>`, 'fig', ` data-id="${x.id}"`) : '<span class="fig vuota">?</span>').join('')}</div></section>`).join('')}</div>`);
+    mostra(alto('Le mie stelle', `${tot} stelle su ${CASI.length * 3}`, 'casa', 0) + `<div class="album">${Object.entries(REP).map(([k, r]) => `<section style="--c:${r[2]}"><h2>${S(RI[k])}${r[0]}</h2><div>${CASI.filter(x => x.rep === k).map(x => D.s[x.id] ? a('rifai', FIGURE.disegno(x.nome, x.s === 'f') + `<span>${x.nome}</span><i>${[1, 2, 3].map(i => stella(i <= D.s[x.id])).join('')}</i>`, 'fig', ` data-id="${x.id}"`) : '<span class="fig vuota">?</span>').join('')}</div></section>`).join('')}</div>`);
   }
   function come() {
     schermo === 'come' || (come.da = schermo); schermo = 'come';
-    const V = [['1', 'Scegli un reparto e ascolta il paziente.'], ['2', 'Scegli lo strumento giusto per visitarlo.'], ['3', 'Guarda che cosa hai scoperto e indovina che cos’ha.'], ['4', 'Curalo con un piccolo gioco.'], ['5', 'Prendi le stelle: 3 se fai tutto al primo colpo.']], K = [['Altoparlante', 'legge la pagina ad alta voce'], ['Freccia', 'torna indietro'], ['Aiutami', 'il gioco fa il passo al posto tuo'], ['Le mie stelle', 'mostra chi hai aiutato: tocca una figurina per rigiocarla'], ['Lettura automatica', 'quando dice sì, il gioco legge ogni pagina senza che tu tocchi niente'], ['Dottore o Dottoressa', 'cambia il tuo personaggio']];
+    const V = [['1', 'Scegli un reparto e ascolta il paziente.'], ['2', 'Scegli lo strumento giusto per visitarlo.'], ['3', 'Guarda che cosa hai scoperto e indovina che cos’ha.'], ['4', 'Curalo con un piccolo gioco.'], ['5', 'Prendi le stelle: 3 se fai tutto al primo colpo.']], K = [['Altoparlante', 'legge la pagina ad alta voce; quello sotto una figura legge solo quella risposta'], ['Manina', 'mostra come si muove il dito nel gioco'], ['Freccia', 'torna indietro'], ['Aiutami', 'il gioco fa il passo al posto tuo'], ['Le mie stelle', 'mostra chi hai aiutato: tocca una figurina per rigiocarla'], ['Lettura automatica', 'quando dice sì, il gioco legge ogni pagina senza che tu tocchi niente'], ['Dottore o Dottoressa', 'cambia il tuo personaggio']];
     mostra(alto('Come si gioca', '', 'daCome') + `<div class="foglio">${V.map(([n, t]) => `<p class="num"><b>${n}</b>${t}</p>`).join('')}<p>Se sbagli non succede niente: riprova!</p></div><div class="foglio"><h2>I tasti</h2>${K.filter(([n]) => haVoce || !/Alto|Lettura/.test(n)).map(([n, t]) => `<p><b>${n}</b>: ${t}.</p>`).join('')}</div><div class="foglio grandi"><h2>Per i grandi</h2><p>I casi sono inventati e molto semplificati: non sono consigli medici. Le stelle restano salvate in questo browser e le partite della versione normale non vengono toccate.</p></div>`, V.map(x => x[1]).join(' ') + ' Se sbagli non succede niente: riprova!');
   }
   function nuovo(k, id) {
@@ -2950,16 +3191,24 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   }
   const pz = triste => `<svg viewBox="4 6 56 58" class="pz" aria-hidden="true">${volto({ ...faccia, t: triste })}</svg>`, eta = () => c.eta ? c.eta + ' anni' : 'appena nato';
   function disegna() {
-    const r = REP[rep], testa = alto(r[0], `${faccia.nome}, ${eta()}`, 'casa') + `<div class="punti" role="img" aria-label="Passo ${passo + 1} di 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < passo ? 'f' : i === passo ? 'o' : ''}"></i>`).join('')}</div>`, dice = t => `<div class="dice">${pz(passo < 4)}<p>${t}</p></div>`, aiuto = `<div class="fondo">${a('aiutami', 'Aiutami')}</div>`;
+    const r = REP[rep], testa = alto(r[0], `${faccia.nome}, ${eta()}`, 'casa') + `<div class="punti" role="img" aria-label="Passo ${passo + 1} di 5">${[0, 1, 2, 3, 4].map(i => `<i class="${i < passo ? 'f' : i === passo ? 'o' : ''}"></i>`).join('')}</div>`, dice = t => `<div class="dice">${pz(passo < 4)}<p>${t}</p></div>`, aiuto = `<div class="fondo">${a('aiutami', '<i>💡</i>Aiutami')}</div>`;
     casa.style.setProperty('--r', r[2]);
-    if (passo === 0) return mostra(testa + dice(c.dice) + `<p class="info">${r[3]}</p>` + a('avanti', 'Visita ' + faccia.nome, 'grosso'), c.dice);
-    if (passo === 1) { opz = mix([c.str, ...mix(Object.keys(STRUMENTI).filter(k => k !== c.str)).slice(0, 2)]); return mostra(testa + dice(c.dice) + `<h2>${c.dom}</h2><div class="tre">${opz.map((k, i) => a('str', S(ATT[k]) + `<b>${STRUMENTI[k][0]}</b>`, 'opz', ` data-i="${i}"`)).join('')}</div><p class="dico" role="status"></p>` + aiuto, c.dom + ' ' + opz.map(k => STRUMENTI[k][0]).join(', ') + '?'); }
-    if (passo === 2) { opz = mix([c.nome, ...c.no]); return mostra(testa + scena() + `<p class="vede">${c.vede}</p><h2>Che cos’ha ${faccia.nome}?</h2><div class="lista3">${opz.map((k, i) => a('dx', k, 'opz', ` data-i="${i}"`)).join('')}</div><p class="dico" role="status"></p>` + aiuto, `${c.vede} Che cos’ha ${faccia.nome}? ${opz.join(', ')}?`); }
-    if (passo === 3) { mostra(testa + `<h2>${c.cura}</h2><p class="info">${c.testo}${/[!?]$/.test(c.testo) ? '' : '.'}</p><div class="mini"></div><p class="dico" role="status"></p>` + aiuto, `${c.cura}. ${c.testo}.`); const m = casa.querySelector('.mini'); gioco = GIOCHI[c.g](m, c.par); return; }
+    if (passo === 0) return mostra(testa + dice(c.dice) + `<p class="info">${r[3]}</p>` + a('avanti', S(ATT.steto) + 'Visita ' + faccia.nome, 'grosso ico'), c.dice);
+    if (passo === 1) { opz = mix([c.str, ...mix(Object.keys(STRUMENTI).filter(k => k !== c.str)).slice(0, 2)]); return mostra(testa + dice(c.dice) + `<h2>${c.dom}</h2><div class="tre">${opz.map((k, i) => carta('str', S(ATT[k]), STRUMENTI[k][0], i)).join('')}</div><p class="dico" role="status"></p>` + aiuto, c.dom); }
+    if (passo === 2) { opz = mix([c.nome, ...c.no]); return mostra(testa + scena() + `<p class="vede">${c.vede}</p><h2>Che cos’ha ${faccia.nome}?</h2><div class="tre figure">${opz.map((k, i) => carta('dx', FIGURE.disegno(k, c.s === 'f'), k, i)).join('')}</div><p class="dico" role="status"></p>` + aiuto, `${c.vede} Che cos’ha ${faccia.nome}?`); }
+    if (passo === 3) { mostra(testa + `<h2>${c.cura}</h2><p class="info">${c.testo}${/[!?]$/.test(c.testo) ? '' : '.'}</p><div class="mini"></div><p class="dico" role="status"></p>` + aiuto, `${c.cura}. ${c.testo}.`); const m = casa.querySelector('.mini'); gioco = GIOCHI[c.g](m, c.par); manina(m.querySelector('svg')); return; }
     const st = err === 0 ? 3 : err < 3 ? 2 : 1, tutti = !D.s[c.id] && quante(rep) === 9; D.s[c.id] = Math.max(D.s[c.id] || 0, st); salva(); AUDIO.suona('bene');
-    mostra(testa + dice(c.eta ? 'Grazie, adesso sto meglio!' : 'Uè! Che bello!') + `<div class="stelle" role="img" aria-label="${st} stelle su 3">${[1, 2, 3].map(i => stella(i <= st, 'g')).join('')}</div>${tutti ? `<p class="vede">Hai aiutato tutti in questo reparto. Medaglia d’oro!</p>` : ''}<div class="foglio sai"><h2>Lo sapevi?</h2><p>${c.sai}</p></div>` + a('altro', 'Un altro paziente', 'grosso') + `<div class="fondo">${a('casa', 'Torna ai reparti')}</div>`, `Ottimo lavoro! ${st === 1 ? 'Una stella' : st + ' stelle'}. Lo sapevi? ${c.sai}`);
+    mostra(testa + dice(c.eta ? 'Grazie, adesso sto meglio!' : 'Uè! Che bello!') + `<div class="stelle" role="img" aria-label="${st} stelle su 3">${[1, 2, 3].map(i => stella(i <= st, 'g')).join('')}</div>${tutti ? `<p class="vede">Hai aiutato tutti in questo reparto. Medaglia d’oro!</p>` : ''}<div class="foglio sai"><h2>Lo sapevi?</h2><p>${c.sai}</p></div>` + a('altro', S('<path d="M8 24h28M25 11l13 13-13 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>') + 'Un altro paziente', 'grosso ico') + `<div class="fondo">${a('casa', 'Torna ai reparti')}</div>`, `Ottimo lavoro! ${st === 1 ? 'Una stella' : st + ' stelle'}. Lo sapevi? ${c.sai}`);
   }
   const msg = (t, bene) => { const m = casa.querySelector('.dico'); if (!m) return; m.textContent = t; m.className = 'dico ' + (bene ? 'b' : 's'); if (D.voce && !bene) leggi(t); };
+  // Una manina mostra il gesto finché non si tocca il gioco
+  function manina(s) {
+    if (!s || c.g === 'ricorda' || c.g === 'scegli') return; const k = c.par[0], N = [...s.querySelectorAll('.nodo')].slice(0, 2).map(n => n.getAttribute('transform').match(/[\d.]+/g).slice(0, 2).map(Number)), u = s.querySelector('g')?.getAttribute('transform')?.match(/[\d.]+/g)?.slice(0, 2).map(Number);
+    const P = c.g === 'osso' ? (k ? [[70, 200], [200, 96]] : [[190, 205], [200, 95]]) : c.g === 'libera' ? [[100, 92], [252, 182]] : c.g === 'pulisci' ? [[70, 120], [250, 140]] : N.length ? (c.g === 'fascia' ? N : [N[0]]) : c.g === 'tocca' && u ? [u] : c.g === 'germi' ? [[160, 130]] : [[160, 118]];
+    const [x, y] = P[0], [X, Y] = P[1] || [x, y + 16], tieni = c.g === 'versa' || c.g === 'respiro', v = P[1] ? `${x} ${y};${x} ${y};${X} ${Y};${X} ${Y}` : `${x} ${y + 16};${x} ${y};${x} ${y};${x} ${y + 16}`;
+    s.insertAdjacentHTML('beforeend', `<g class="manina" pointer-events="none"><animateTransform attributeName="transform" type="translate" values="${v}" keyTimes="${tieni ? '0;.15;.85;1' : P[1] ? '0;.2;.8;1' : '0;.3;.45;1'}" dur="${tieni ? 3 : P[1] ? 2 : 1.1}s" repeatCount="indefinite"/><text y="52" font-size="56" text-anchor="middle">👆</text></g>`);
+    s.addEventListener('pointerdown', () => s.querySelector('.manina')?.remove(), { once: true });
+  }
   // Dopo la risposta giusta si va avanti da soli, ma solo se si è ancora nello stesso punto
   function avanti(ms = 900) { if (finito) return; finito = 1; const q = c, p = passo; setTimeout(() => { if (c !== q || passo !== p) return; finito = 0; if (schermo !== 'caso') { passo++; return; } passo++; disegna(); }, ms); }
   function rispondi(b, giusto, t) {
@@ -3041,11 +3290,11 @@ const creaBimbi = ({ casa, volto, AUDIO, esci }) => {
   // ---------- tasti ----------
   const AZB = {
     esci() { chiudi(); esci(); }, casa: reparti, rep: b => nuovo(b.dataset.k), album, come, sono(b) { D.f = +b.dataset.f; salva(); const y = casa.scrollTop; reparti(); casa.scrollTop = y; },
-    voce() { D.voce = D.voce ? 0 : 1; salva(); const y = casa.scrollTop; reparti(); casa.scrollTop = y; if (!D.voce) zitto(); }, leggi() { leggi(detto); },
+    voce() { D.voce = D.voce ? 0 : 1; salva(); const y = casa.scrollTop; reparti(); casa.scrollTop = y; if (!D.voce) zitto(); }, leggi() { leggiTutto(); }, dimmi(b) { leggi(opzNome(+b.dataset.i)); },
     daCome() { const d = come.da; if (d === 'caso' && c) { schermo = 'caso'; finito = 0; disegna(); } else if (d === 'album') album(); else reparti(); },
     rifai(b) { const x = CASI.find(y => y.id === b.dataset.id); nuovo(x.rep, x.id); }, altro() { nuovo(rep); }, avanti() { passo = 1; disegna(); },
     str(b) { const k = opz[b.dataset.i]; rispondi(b, k === c.str, `${STRUMENTI[k][0]}: ${STRUMENTI[k][1]}. Prova con un altro.`); },
-    dx(b) { const k = opz[b.dataset.i]; rispondi(b, k === c.nome, 'Non è questo. Rileggi che cosa hai scoperto e riprova.'); },
+    dx(b) { const k = opz[b.dataset.i]; rispondi(b, k === c.nome, 'Non è questo. Guarda bene le figure e riprova.'); },
     cosa(b) { gioco?.tocca?.(b); },
     aiutami() { if (finito) return; err++; if (passo === 3) return gioco?.risolvi(); const g = passo === 1 ? c.str : c.nome, b = casa.querySelectorAll('.opz')[opz.indexOf(g)]; b.classList.add('ok'); msg(passo === 1 ? `${STRUMENTI[g][0]}: ${STRUMENTI[g][1]}.` : `È questo: ${g}.`, 1); avanti(1800); },
   };
