@@ -158,17 +158,49 @@ dialog #avviso{position:fixed;top:auto;bottom:24px;z-index:5}
 #vaiImp small{font-size:14px}
 .seg.diff button{flex-basis:128px}
 .tasche span,.ogg b{overflow-wrap:anywhere}.ogg{grid-template-columns:minmax(0,1fr) minmax(0,auto)}.ogg .chips{justify-content:end}
+
+/* schermata d'avvio e salvataggi */
+#lancio{height:100vh;height:100dvh;min-height:440px;display:flex;flex-direction:column;background:linear-gradient(#ff9f5c,#ffd9a0 46%);color:#0e3b49;overflow:hidden}
+#lancio .tt{padding:clamp(22px,7vh,64px) 20px 14px;text-align:center}#lancio h1{font-size:clamp(46px,15.5vw,84px)}#lancio .tt p{font-weight:700;font-size:17px;margin-top:8px}
+#scenaLancio{display:block;width:100%;flex:0 1 460px;min-height:0;margin-top:auto;overflow:visible}
+#lancio .giu{position:relative;background:#58646b;padding:16px 18px max(14px,env(safe-area-inset-bottom))}#vociLancio{display:grid;gap:12px;width:min(440px,100%);margin:0 auto}
+#vociLancio button{min-height:60px;border-radius:18px;display:flex;align-items:center;gap:14px;padding:8px 18px;font:600 21px/1.1 Fredoka,sans-serif;box-shadow:0 5px 0 rgba(0,0,0,.28)}#vociLancio button:disabled{opacity:1;background:#46525a;color:#c9d5d9;box-shadow:none;cursor:default}
+#vociLancio svg{width:28px;height:28px;flex:none}#vociLancio small{font:700 14px/1.25 "Nunito Sans",sans-serif;margin-top:3px;opacity:.95}#vociLancio .n{background:#fff;color:#0e3b49}#vociLancio .i{background:#0e3b49;color:#fff}
+#firma{color:#fff;font-size:15px;font-weight:600;text-align:center;margin-top:16px}#firma b{font-family:Fredoka,sans-serif;font-weight:600;font-size:17px}
+.su{background:#0e3b49;color:#fff;padding:14px 16px 16px;display:flex;gap:12px;align-items:center}.su h2{font-size:25px}.su p{font-weight:600;font-size:15px;margin-top:3px}.su button{width:46px;height:46px;flex:none;padding:0;display:grid;place-items:center;background:#1d5263;color:#fff}.su svg{width:24px;height:24px}
+#suNuovo{margin:calc(clamp(20px,3vw,44px)*-1) calc(clamp(16px,3vw,44px)*-1) 4px}
+#partite .cc{padding:16px;display:grid;gap:14px;width:min(600px,100%);margin:0 auto}#partite .su>div{flex:1}
+.slot{border-radius:20px;background:var(--pan);border:3px solid var(--c,var(--lin));padding:12px 14px 14px;display:grid;gap:12px}
+.slot .a{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center}.slot .a>svg{width:62px;height:62px;border-radius:16px;background:color-mix(in srgb,var(--c) 28%,#fff)}
+.slot .nm{display:flex;justify-content:space-between;gap:8px;align-items:start}.slot .nm b{font:600 20px/1.15 Fredoka,sans-serif;overflow-wrap:anywhere}.slot .nn{background:var(--c);color:#fff;border-radius:20px;padding:2px 11px;font:600 15px/1.5 Fredoka,sans-serif;white-space:nowrap}
+.slot .a span:not(.nn){display:block;font-size:15px;font-weight:700;margin-top:2px}.slot .a .nota.nota{font-weight:600;font-size:14px}
+.slot .b{display:flex;gap:10px}.slot .b button{text-align:center}.slot .b button:first-child{flex:1}
+.slot.v{border-style:dashed;background:none;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}.slot.v b{font:600 19px Fredoka,sans-serif;display:block}.centro{text-align:center}
+#hud .q{flex:none}#hud .q.s{background:#fff;display:grid;place-items:center}#hud .q.s svg{width:22px;height:22px}
+.vol{display:grid;grid-template-columns:62px minmax(0,1fr) 46px;gap:12px;align-items:center;font-weight:700;font-size:15px;min-height:46px}.vol span:last-child{text-align:end;font-variant-numeric:tabular-nums}.spento{opacity:.45}
+.vol input{-webkit-appearance:none;appearance:none;border:0;padding:0;min-height:44px;background:none;cursor:pointer}
+.vol input::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:linear-gradient(90deg,var(--ros) var(--v),var(--lin) var(--v))}.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid var(--ros)}
+.vol input::-moz-range-track{height:12px;border-radius:9px;background:var(--lin)}.vol input::-moz-range-progress{height:12px;border-radius:9px;background:var(--ros)}.vol input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:4px solid var(--ros)}
+.seg.vel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seg.vel button{padding:8px 0;font-size:14px}
+@media(max-width:860px){#inizio .poster{display:none}}
+@media(max-height:520px) and (orientation:landscape){#lancio{min-height:0}#vociLancio{grid-template-columns:repeat(3,minmax(0,1fr));width:min(860px,100%)}#lancio .tt{padding-top:14px}#lancio h1{font-size:44px}}
 </style>
 </head>
 <body>
-<section id="inizio">
+<section id="lancio">
+  <div class="tt"><h1>Primo turno</h1><p>Il tuo primo giorno in ospedale</p></div>
+  <svg id="scenaLancio" role="img" aria-label="Il giovane medico davanti all’ospedale"></svg>
+  <div class="giu"><div id="vociLancio"></div><p id="firma">Creato da <b>AfrikaSoft</b> con l’aiuto di <b>Claude</b></p></div>
+</section>
+<section id="partite" hidden></section>
+<section id="inizio" hidden>
   <div class="poster">
     <h1>Primo turno</h1>
     <p>Sei un giovane medico in un ospedale vero: pazienti che arrivano a sorpresa, sale operatorie occupate, anestesisti prudenti e infermieri che ricordano tutto.</p>
     <svg viewBox="0 0 720 300" id="scenaInizio" role="img" aria-label="Il giovane medico davanti all’ospedale"></svg>
   </div>
   <form id="avvio">
-    <div id="riprendi" hidden></div>
+    <div class="su" id="suNuovo"></div>
     <h2>Scegli la specializzazione</h2>
     <div id="spec" role="radiogroup" aria-label="Specializzazione"></div>
     <div class="riga">
@@ -1624,9 +1656,70 @@ const PASSI = (() => {
 if (typeof module !== 'undefined') module.exports = PASSI;
 </script>
 <script>
+// Musica ed effetti, generati al momento con Web Audio: nessun file da scaricare.
+// suona(nome) per gli effetti, battiti(fc) per il monitor in sala, trapano(si) mentre l'attrezzo lavora.
+const creaAudio = () => {
+  const AC = window.AudioContext || window.webkitAudioContext; let c = null, uscita, mus, eff, rumore, trap = null, fc = 0, prossimoBip = 0, passo = 0, quando = 0, piano = 0; const ult = {};
+  let P = { on: 1, mus: 40, eff: 75 };
+  const f = n => 440 * 2 ** ((n - 69) / 12), quad = v => (v / 100) ** 2;
+  function prepara() {
+    if (c || !AC) return; try { c = new AC(); } catch { return; }
+    uscita = c.createDynamicsCompressor(); uscita.connect(c.destination); mus = c.createGain(); eff = c.createGain(); mus.gain.value = eff.gain.value = 0; mus.connect(uscita); eff.connect(uscita);
+    rumore = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = rumore.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    volumi(); setInterval(giro, 200);
+  }
+  function volumi() { if (!c) return; const t = c.currentTime; mus.gain.setTargetAtTime(P.on ? quad(P.mus) * (piano ? .45 : 1) : 0, t, .08); eff.gain.setTargetAtTime(P.on ? quad(P.eff) : 0, t, .03); }
+  function nota(dest, n, t, dur, vol, tipo = 'sine', att = .006, verso) { const o = c.createOscillator(), g = c.createGain(); o.type = tipo; o.frequency.setValueAtTime(f(n), t); if (verso) o.frequency.exponentialRampToValueAtTime(f(verso), t + dur); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0004, t + dur); o.connect(g); g.connect(dest); o.start(t); o.stop(t + dur + .03); }
+  function soffio(t, dur, vol, freq, q = 1, tipo = 'bandpass') { const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = rumore; s.loop = true; b.type = tipo; b.frequency.value = freq; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0004, t + dur); s.connect(b); b.connect(g); g.connect(eff); s.start(t, Math.random() * .5); s.stop(t + dur + .02); }
+  const E = {
+    tocco: t => { nota(eff, 76, t, .07, .22, 'triangle', .002); },
+    ok: t => { nota(eff, 76, t, .16, .26, 'triangle'); nota(eff, 81, t + .08, .24, .26, 'triangle'); },
+    no: t => { nota(eff, 57, t, .17, .3, 'triangle'); nota(eff, 52, t + .12, .26, .3, 'triangle'); },
+    carta: t => { soffio(t, .16, .5, 2600, .8); nota(eff, 72, t + .09, .22, .2, 'triangle'); nota(eff, 79, t + .17, .3, .2, 'triangle'); },
+    telefono: t => { for (const k of [0, .28]) for (let i = 0; i < 4; i++) nota(eff, i % 2 ? 88 : 84, t + k + i * .05, .07, .2, 'triangle'); },
+    bene: t => { [72, 76, 79, 84].forEach((n, i) => nota(eff, n, t + i * .1, .42, .26, 'triangle')); },
+    male: t => { [64, 60, 57].forEach((n, i) => nota(eff, n, t + i * .17, .45, .27, 'triangle')); },
+    denaro: t => { nota(eff, 88, t, .12, .2, 'square'); nota(eff, 93, t + .08, .34, .16, 'square'); },
+    ora: t => { nota(eff, 67, t, .5, .22); nota(eff, 74, t + .16, .7, .22); },
+    salva: t => { [79, 84, 91].forEach((n, i) => nota(eff, n, t + i * .07, .28, .2, 'sine')); },
+    colpo: t => { nota(eff, 45, t, .16, .8, 'triangle', .002, 33); soffio(t, .06, .5, 1500, .7); },
+    scossa: t => { soffio(t, .2, .8, 900, .6); nota(eff, 40, t, .26, .8, 'sawtooth', .002, 28); },
+    passaggio: t => { nota(eff, 79, t, .2, .22, 'triangle'); nota(eff, 86, t + .09, .36, .22, 'triangle'); },
+    avviso: t => { nota(eff, 60, t, .13, .22, 'triangle'); },
+  };
+  function suona(n, ogni = .09) { if (!c || c.state !== 'running' || !P.on || !P.eff || !E[n]) return; const t = c.currentTime; if (t - (ult[n] ?? -9) < ogni) return; ult[n] = t; E[n](t + .005); }
+  // Musica: quattro accordi morbidi e una melodia di marimba che cambia a ogni giro
+  const ACC = [[48, 64, 67, 71], [45, 60, 64, 67], [41, 60, 65, 69], [43, 59, 62, 69]], SCALA = [72, 74, 76, 79, 81, 84], OTT = .36; let voce = 2;
+  function battuta(i, t) {
+    const a = ACC[(i >> 3) % 4], k = i % 8;
+    if (!k) for (const n of a.slice(1)) nota(mus, n, t, OTT * 8.6, .1, 'sine', .5);
+    if (k === 0 || k === 5) nota(mus, a[0], t, OTT * 2.6, .3, 'triangle', .01);
+    if (k % 2 && Math.random() < .5) nota(mus, a[1 + (k >> 1) % 3] + 12, t, .5, .07, 'triangle');
+    if ((i >> 5) % 4 !== 3 && [1, 0, .55, .3, .8, .2, .6, .15][k] > Math.random()) { voce = Math.max(0, Math.min(5, voce + Math.floor(Math.random() * 5) - 2)); nota(mus, SCALA[voce], t, .75, .19, 'sine', .004); nota(mus, SCALA[voce] + 24, t, .12, .035, 'sine', .002); }
+  }
+  function giro() {
+    if (c.state !== 'running' || document.hidden) return; const t = c.currentTime;
+    if (P.on && P.mus) { if (quando < t) quando = t + .1; while (quando < t + .7) { battuta(passo++, quando); quando += OTT; } }
+    if (fc && P.on && P.eff) { if (prossimoBip < t) prossimoBip = t + .05; while (prossimoBip < t + .3) { nota(eff, 83, prossimoBip, .09, .07, 'sine', .004); prossimoBip += 60 / fc; } }
+  }
+  function sveglia() { prepara(); if (c && c.state !== 'running' && !document.hidden) c.resume().catch(() => { }); }
+  // I browser permettono l'audio solo dopo un tocco
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) document.addEventListener(e, sveglia, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (!c) return; document.hidden ? c.suspend().catch(() => { }) : c.resume().catch(() => { }); });
+  return {
+    suona, imposta(o) { P = { ...P, ...o }; volumi(); }, battiti(v) { fc = v; piano = v ? 1 : 0; volumi(); },
+    trapano(si) {
+      if (!c || !!trap === !!si) return; if (!si) { trap.g.gain.setTargetAtTime(0, c.currentTime, .03); trap.o.stop(c.currentTime + .2); trap = null; return; }
+      const o = c.createOscillator(), g = c.createGain(), b = c.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.value = 170; b.type = 'lowpass'; b.frequency.value = 1400; g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(.16, c.currentTime + .05); o.connect(b); b.connect(g); g.connect(eff); o.start(); trap = { o, g };
+    },
+    get _c() { return c; }, get _uscita() { return uscita; }, get _mus() { return mus; }, get _eff() { return eff; }, effetti: Object.keys(E),
+  };
+};
+</script>
+<script>
 // La sala: motore dei minigiochi. Riceve un piano di passaggi (js/passi.js) e restituisce la media delle prove (da 0 a 1).
 // Coordinate in punti immagine: 780 x 1100 (campo), 780 x 1000 (radiografie), 900 x 900 (telecamera).
-const creaSala = (IMG, SPR) => {
+const creaSala = (IMG, SPR, AUD) => {
   const $ = i => document.getElementById(i), dlg = $('sala'), cv = $('salaTela'), x = cv.getContext('2d'), NS = 'http://www.w3.org/2000/svg';
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ipo = Math.hypot, caso = (a, b) => a + Math.random() * (b - a);
   const cache = new Map(); // immagini già pronte
@@ -1712,7 +1805,7 @@ const creaSala = (IMG, SPR) => {
       const p = G.p, B = banda(p.banda || [38, 64]), N = p.conta || 4; let k = 0, s = 0, u = 0, da = -9, val = 0;
       return {
         testo: p.x, comandi: barra('q', p.q || 'Forza del colpo', '', G.o.cieco ? null : B),
-        giu() { if (G.t - da < .3 || k >= N) return; da = G.t; const v = votoBanda(val, B); s += v; k++; G.trema = 5; if (p.serie) G.foto = p.serie[Math.min(p.serie.length - 1, Math.round(k / N * (p.serie.length - 1)))]; spruzzo(p.dove[0], p.dove[1], p.sangue || 0, .6); nota(v > .85 ? 'Colpo pieno' : v > .5 ? 'Quasi' : val < B[0] ? 'Troppo debole' : 'Troppo forte', v < .5); if (k >= N) setTimeout(() => G && G.p === p && esito(s / N), 450); },
+        giu() { if (G.t - da < .3 || k >= N) return; da = G.t; const v = votoBanda(val, B); s += v; k++; G.trema = 5; AUD.suona('colpo'); if (p.serie) G.foto = p.serie[Math.min(p.serie.length - 1, Math.round(k / N * (p.serie.length - 1)))]; spruzzo(p.dove[0], p.dove[1], p.sangue || 0, .6); nota(v > .85 ? 'Colpo pieno' : v > .5 ? 'Quasi' : val < B[0] ? 'Troppo debole' : 'Troppo forte', v < .5); if (k >= N) setTimeout(() => G && G.p === p && esito(s / N), 450); },
         tick(dt) { if (G.trema > 0) G.trema = Math.max(0, G.trema - 22 * dt); u += dt * (p.ritmo || 1.5); val = 50 + 50 * Math.sin(u * 2.6); metti('q', val, `${k} di ${N}`); },
         disegna() { const d = clamp((G.t - da) * 5); if (p.arnese) attrezzo(p.arnese, p.dove[0], p.dove[1], 0, -26 * d); cerchio(p.dove[0], p.dove[1], 62 + (1 - d) * 20, GI); }
       };
@@ -1772,7 +1865,7 @@ const creaSala = (IMG, SPR) => {
       return {
         get fase() { return (((u % T) + T) % T) / T; }, testo: p.x, comandi: `<button type="button" class="primo" data-s="colpo">${p.tasto || 'Scarica'}</button>`,
         giu(q) { const b = p.bott; if (!b || ipo(q.x - b[0], q.y - b[1]) < 95) this.colpo(); },
-        colpo() { if (stop) return; const ph = ((u % T) + T) % T, d = Math.min(Math.abs(ph - T * .5), T - Math.abs(ph - T * .5)), v = clamp(1 - Math.max(0, d - tol) / (.26 * T)); s += v; k++; lampo = 1; G.trema = 4; stop = .9; ris = v; nota(v > .85 ? 'Sull’onda, perfetto' : v > .4 ? 'Un po’ fuori tempo' : 'Fuori dall’onda', v < .4); },
+        colpo() { if (stop) return; const ph = ((u % T) + T) % T, d = Math.min(Math.abs(ph - T * .5), T - Math.abs(ph - T * .5)), v = clamp(1 - Math.max(0, d - tol) / (.26 * T)); s += v; k++; lampo = 1; G.trema = 4; AUD.suona('scossa'); stop = .9; ris = v; nota(v > .85 ? 'Sull’onda, perfetto' : v > .4 ? 'Un po’ fuori tempo' : 'Fuori dall’onda', v < .4); },
         tick(dt) { if (G.trema > 0) G.trema = Math.max(0, G.trema - 14 * dt); lampo = Math.max(0, lampo - dt * 2.2); if (stop > 0) { stop -= dt; if (stop <= 0) { stop = 0; if (k >= N) return esito(s / N); } return; } u += dt * (p.vel || 1) / Math.sqrt(G.o.tol); },
         disegna() {
           x.save(); x.beginPath(); x.rect(sx, sy, sw, sh); x.clip(); x.fillStyle = '#03070a'; x.fillRect(sx, sy, sw, sh); x.strokeStyle = 'rgba(80,140,150,.16)'; x.lineWidth = 1; for (let i = 0; i < sw; i += 26) { x.beginPath(); x.moveTo(sx + i, sy); x.lineTo(sx + i, sy + sh); x.stroke(); } for (let i = 0; i < sh; i += 26) { x.beginPath(); x.moveTo(sx, sy + i); x.lineTo(sx + sw, sy + i); x.stroke(); }
@@ -1820,9 +1913,9 @@ const creaSala = (IMG, SPR) => {
   function GESTI_ECG(p) { const [sx, sy, sw, sh] = p.schermo || [128, 224, 512, 352]; x.save(); x.beginPath(); x.rect(sx, sy, sw, sh); x.clip(); x.fillStyle = '#03070a'; x.fillRect(sx, sy, sw, sh); x.strokeStyle = '#5ff0a0'; x.lineWidth = 4; x.beginPath(); for (let i = 0; i <= sw; i += 3) { const y = sy + sh * .5 - onde(p.tipo, G.t + i / sw * 2.6, p.passo || .62) * sh * .3; i ? x.lineTo(sx + i, y) : x.moveTo(sx, y); } x.stroke(); x.restore(); }
 
   // ---------- svolgimento ----------
-  let tn; function nota(t, no) { const n = $('salaNota'); n.textContent = t; n.className = 'si' + (no ? ' no' : ''); clearTimeout(tn); tn = setTimeout(() => n.className = '', 1100); }
+  let tn; function nota(t, no) { if (no) AUD.suona('avviso', .4); const n = $('salaNota'); n.textContent = t; n.className = 'si' + (no ? ' no' : ''); clearTimeout(tn); tn = setTimeout(() => n.className = '', 1100); }
   function esito(v, subito) {
-    if (!G || G.chiuso) return; G.chiuso = 1; G.voti.push(v); const t = v > .85 ? 'Ottimo' : v > .6 ? 'Buono' : v > .35 ? 'Discreto' : 'Da migliorare'; nota(`${G.p.n}: ${t.toLowerCase()}`, v <= .35); segni();
+    if (!G || G.chiuso) return; G.chiuso = 1; G.voti.push(v); const t = v > .85 ? 'Ottimo' : v > .6 ? 'Buono' : v > .35 ? 'Discreto' : 'Da migliorare'; nota(`${G.p.n}: ${t.toLowerCase()}`); AUD.suona(v > .35 ? 'passaggio' : 'no'); AUD.trapano(0); $('salaNota').classList.toggle('no', v <= .35); segni();
     G.finale = subito ? .5 : 1.15; G.svela = G.p.z && !G.p.tieniA ? 1 : 0;
   }
   function segni() { $('salaPassi').innerHTML = G.passi.map((_, i) => { const v = G.voti[i]; return `<i class="${v === undefined ? (i === G.i ? 'o' : '') : v > .6 ? 'f' : v > .35 ? 'm' : 'k'}"></i>`; }).join(''); $('salaPassi').setAttribute('aria-label', `Passaggio ${Math.min(G.i + 1, G.passi.length)} di ${G.passi.length}`); }
@@ -1836,12 +1929,12 @@ const creaSala = (IMG, SPR) => {
   }
   function giro(t) {
     if (!G) return; requestAnimationFrame(giro); const s = t / 1000; G.dt = Math.min(.05, G.ult ? s - G.ult : .016); G.ult = s; if (document.hidden) return; G.t += G.dt; const g = G.gesto; if (!g || !G.v) return;
-    if (!G.chiuso && g.tick) g.tick(G.dt); if (!G || !G.gesto) return; if (G.svela) G.scoperto = Math.min(1, G.scoperto + G.dt * 2.4);
+    if (!G.chiuso && g.tick) g.tick(G.dt); if (!G || !G.gesto) return; AUD.trapano(G.p.vibra && G.trema > 0 && !G.chiuso); if (G.svela) G.scoperto = Math.min(1, G.scoperto + G.dt * 2.4);
     campo(); if (G.zoom) { /* il torace si abbassa sotto le mani */ const v = G.v, z = 1 - G.zoom; x.setTransform(v.d, 0, 0, v.d, 0, 0); x.translate(v.ox + v.w * v.k * (1 - z) / 2, v.oy + v.h * v.k * (1 - z) / 2); x.scale(v.k * z, v.k * z); const a = im(G.p.a); if (a) x.drawImage(a, 0, 0, v.w, v.h); }
     if (!G.chiuso || G.finale > .7 || G.p.k === 'sposta' || G.p.k === 'onda') g.disegna();
     if (G.finale > 0) { G.finale -= G.dt; if (G.finale <= 0) G.i + 1 < G.passi.length ? passo(G.i + 1) : fine(); }
   }
-  function fine() { const v = G.voti, m = v.reduce((a, b) => a + b, 0) / v.length, f = G.fine; const r = G.passi.map((p, i) => [p.n, v[i]]); G = null; if (dlg.open) dlg.close(); f(m, r); }
+  function fine() { AUD.trapano(0); AUD.battiti(0); const v = G.voti, m = v.reduce((a, b) => a + b, 0) / v.length, f = G.fine; const r = G.passi.map((p, i) => [p.n, v[i]]); G = null; if (dlg.open) dlg.close(); f(m, r); }
   // Chi salta affida il resto al calcolo del gioco: i passaggi mancanti valgono la metà
   function salta() { if (!G) return; while (G.voti.length < G.passi.length) G.voti.push(.5); fine(); }
 
@@ -2148,7 +2241,7 @@ const creaMondo = (D, E, cv, cb) => {
   const cammina = (o, dt, v) => { if (!o.via.length) return false; const p = o.via[0], dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy), s = v * dt; if (Math.abs(dx) > .05) o.dir = Math.sign(dx); o.passo += dt; if (d <= s) { o.x = p.x; o.y = p.y; o.via.shift(); } else { o.x += dx / d * s; o.y += dy / d * s; } return true; };
   function giro(t) {
     if (!vivo) return; requestAnimationFrame(giro); if (document.hidden || !W) { last = t; return; }
-    const dt = Math.min(.06, (t - last) / 1000 || 0); last = t; const m = mappa; if (!m) return;
+    const dt = Math.min(.06, (t - last) / 1000 || 0) * cb.vel(); last = t; const m = mappa; if (!m) return;
     if (cammina(io, dt, m.campus ? 9 : 5.2)) { (io.scia = io.scia || []).push({ x: io.x, y: io.y }); if (io.scia.length > 11) io.scia.shift(); if (!io.via.length) giunto(); }
     if (m.campus) muoviPassanti(dt, m); else { for (const n of npc.values()) { if (tieni === n.a.id) { n.via = []; n.att = 1; continue; } muoviPersona(n, dt, m); } muoviOspiti(dt, m); ozio(dt, m); }
     if (arrivo && arrivo.id && npc.has(arrivo.id)) { const n = npc.get(arrivo.id); if (n.fuori > 0) { n.fuori = 0; n.x = VIA.x; n.y = VIA.y; } n.esce = 0; if (Math.hypot(n.x - io.x, n.y - io.y) < 1.5) { io.via = []; giunto(); } else if (!io.via.length || Math.random() < .06) io.via = percorso(m, io, n); }
@@ -2178,7 +2271,7 @@ const creaMondo = (D, E, cv, cb) => {
   return {
     vai(dep) { luogo = dep; mappa = pianta(dep); io.x = 1.5; io.y = 7.5; io.via = []; io.scia = []; arrivo = null; tieni = null; io.fa = null; io.att = 3; vista.fino = 0; ospiti = []; aiuti = []; prossimoOspite = 1.5; npc.clear(); sincronizza(); misura(); io.via = percorso(mappa, io, { x: 3.5, y: 8.5 }); },
     // il medico va a svolgere un compito e, se serve, avvisa quando è arrivato
-    compito(q, testo, poi) { const d = doveSta(q, mappa); if (!d) { io.fa = testo; io.att = 5; if (poi) setTimeout(poi, 500); return; } if (quieto) { io.x = d.x; io.y = d.y; if (poi) setTimeout(poi, 300); return; } let fatto = 0; const f = poi && (() => { if (!fatto) { fatto = 1; poi(); } }); verso(d, f ? { poi: f } : null, testo); if (f) setTimeout(() => { if (!fatto) { io.via.length && (io.x = d.x, io.y = d.y, io.via = []); arrivo = null; f(); } }, 4500); },
+    compito(q, testo, poi) { const d = doveSta(q, mappa); if (!d) { io.fa = testo; io.att = 5; if (poi) setTimeout(poi, 500); return; } if (quieto) { io.x = d.x; io.y = d.y; if (poi) setTimeout(poi, 300); return; } let fatto = 0; const f = poi && (() => { if (!fatto) { fatto = 1; poi(); } }); verso(d, f ? { poi: f } : null, testo); if (f) setTimeout(() => { if (!fatto) { io.via.length && (io.x = d.x, io.y = d.y, io.via = []); arrivo = null; f(); } }, 4500 / cb.vel()); },
     campus() { const da = luogo && luogo !== 'campus' ? luogo : E.S.dove; luogo = 'campus'; mappa = creaCampus(); npc.clear(); const p = mappa.porte[da]; io.x = p[0] + .5; io.y = p[1] + .5; io.via = []; io.scia = []; io.fa = null; arrivo = null; vista.fino = 0; passanti = []; misura(); if (!quieto) for (let i = 0; i < 60; i++) muoviPassanti(.2, mappa); },
     aggiorna(f) { if (luogo && luogo !== 'campus' && mappa !== pianta(luogo)) mappa = pianta(luogo); sincronizza(f); }, libera() { tieni = null; }, get luogo() { return luogo; },
     versoPersona(id) { const n = npc.get(id); if (n) { sel = id; verso(n, { id }); return true; } return false; },
@@ -2191,6 +2284,14 @@ const creaMondo = (D, E, cv, cb) => {
 // Voce: [titolo, a cosa serve, costo o conseguenza]. Per spiegare un tasto nuovo basta aggiungere una riga.
 const AIUTO = {
   TASTI: {
+    'Schermata d’avvio e salvataggi': {
+      continua: ['Continua partita', 'Mostra l’ultima partita, che il gioco salva da solo a ogni azione, e i tre slot.', 'Se carichi uno slot, puoi prima salvare la partita in corso.'],
+      nuovoGioco: ['Nuovo gioco', 'Scegli reparto, nome, durata e assistente.', 'Se hai una partita in corso che non è in uno slot, ti viene proposto di salvarla.'],
+      caricaSlot: ['Carica', 'Riprende la partita dal punto in cui l’hai salvata in quello slot.', 'Lo slot resta com’è finché non lo sovrascrivi.'],
+      eliminaSlot: ['Elimina', 'Svuota lo slot.', 'Ti viene chiesta conferma. Non si può annullare.'],
+      salvaSlot: ['Salva qui o Sovrascrivi', 'Scrive la partita nello slot scelto.', 'I salvataggi restano in questo browser, su questo dispositivo.'],
+      avvioVai: ['Torna alla schermata d’avvio', 'Chiude la partita dopo aver salvato l’ultimo punto. Il tasto è nella finestra “Salva partita”.', 'La riprendi da “Continua partita”.'],
+    },
     'Il mondo': {
       campus: ['Cambia reparto', 'Mostra il cortile dell’ospedale. Tocca un padiglione e il tuo medico ci va da solo.', 'Guardare è gratis. Entrare in un reparto diverso usa lo spostamento gratuito dell’ora, poi costa 1 azione.'],
       rientra: ['Rientra', 'Torni nell’ultimo reparto in cui eri.', 'Gratis.'],
@@ -2209,6 +2310,7 @@ const AIUTO = {
       'info:rep': ['Reputazione', 'Quanto l’ospedale si fida di te. Aiuta con il primario, i consensi e le richieste urgenti.', 'Alla fine deve essere almeno 45.'],
       'info:ok': ['Casi risolti', 'I pazienti che hai curato, rispetto all’obiettivo della partita.', 'In carriera l’obiettivo è settimanale e riparte ogni sette giorni.'],
       'info:euro': ['Denaro', 'Lo guadagni risolvendo casi e consulenze. Lo spendi nel negozio del telefono.', ''],
+      salva: ['Salva partita', 'Conserva la partita, com’è adesso, in uno dei tre slot. La ritrovi in “Continua partita” nella schermata d’avvio.', 'Gratis, quando vuoi. Prima di sovrascrivere uno slot ti viene chiesta conferma.'],
       aiuto: ['Aiuto', 'Apre tutorial, guida completa, Impostazioni e scelta delle spiegazioni.', ''],
     },
     'Schede': {
@@ -2302,7 +2404,9 @@ const AIUTO = {
       'opera:salta': ['Salta', 'Nessun minigioco: decide il calcolo, con la riuscita stimata.', 'Dentro la sala il tasto “Salta” chiude l’intervento: i passaggi che mancano valgono la metà.'],
     },
     'Impostazioni': {
-      imp: ['Impostazioni', 'Azioni al giorno, difficoltà, interventi, sangue e intelligenza artificiale. Si aprono dalla schermata iniziale, dal punto interrogativo e dalla scheda Medico.', 'Restano salvate su questo dispositivo.'],
+      imp: ['Impostazioni', 'Audio, velocità, azioni al giorno, difficoltà, interventi, sangue e intelligenza artificiale. Si aprono dalla schermata iniziale, dal punto interrogativo e dalla scheda Medico.', 'Restano salvate su questo dispositivo.'],
+      aud: ['Audio', 'Accende o spegne tutti i suoni. I due cursori regolano separatamente la musica e gli effetti.', 'L’audio parte dal primo tocco. Su iPhone tace se il telefono è in modalità silenziosa.'],
+      vel: ['Velocità del gioco', 'Lenta, Normale, Veloce o Massima: quanto in fretta camminano i personaggi e lavora l’IA.', 'Non cambia i minigiochi né le azioni che hai a disposizione.'],
       az: ['Azioni al giorno', 'Scegli 24, 36, 48, 60, 72 azioni oppure illimitate. La giornata ha 12 ore: 48 azioni sono 4 ogni ora.', 'A partita iniziata il cambio vale da domattina.'],
       diff: ['Difficoltà', 'Tirocinante, Medico di reparto, Primario o Realistica. Cambia quanto in fretta peggiorano i pazienti, quanto si impunta il personale, quanto sono larghi i margini nei minigiochi e quanti imprevisti capitano.', 'Vale subito. Riporta i permessi dell’IA a quelli proposti da quella difficoltà.'],
       inter: ['Interventi e cure', 'Scegli quale minigioco ti viene proposto per primo, oppure di saltarli sempre.', 'Puoi comunque cambiare idea prima di ogni intervento.'],
@@ -2324,7 +2428,7 @@ const AIUTO = {
     },
     'Partita': {
       finecar: ['Chiudi la carriera', 'Termini la carriera e vedi il bilancio finale: giorni, casi, grado, superpoteri.', 'Ti viene chiesta conferma. Dopo non puoi riprendere questa partita.'],
-      nuova: ['Ricomincia da capo', 'Abbandona questa partita e torna alla scelta della specializzazione.', 'Ti viene chiesta conferma.'],
+      nuova: ['Ricomincia da capo', 'Abbandona questa partita e torna alla scelta della specializzazione.', 'Ti viene chiesta conferma. Le partite nei tre slot restano.'],
     },
   },
   SCENE: {
@@ -2366,7 +2470,8 @@ const AIUTO = {
     { t: 'La Direzione in visita', x: 'Ogni tanto arriva la Direzione sanitaria con una coda di assistenti e un incarico improbabile. Decidi tu se accettarlo, affidarlo al tuo assistente o provare a evitarlo.' },
     { tab: 'medico', sel: '#corpo .sk', t: 'Le tue competenze', x: 'Crescono con quello che fai: visitare, operare, parlare, organizzare. Salendo di livello tutto diventa più facile.' },
     { tab: 'paz', sel: '#rapidi [data-a=ora]', t: 'Fine dell’ora', x: 'Quando hai finito le azioni premi qui. L’ospedale lavora per un’ora e dal mazzo del pronto soccorso esce una nuova carta.' },
-    { sel: '#hud [data-a=aiuto]', t: 'Se ti serve aiuto', x: 'La prima volta che premi un tasto, il gioco ti spiega a cosa serve. Dal punto interrogativo rileggi la guida, rifai il tutorial, apri le Impostazioni o spegni le spiegazioni. Buon lavoro!' },
+    { sel: '#hud [data-a=salva]', t: 'Salvare la partita', x: 'Il gioco salva da solo l’ultimo punto. Con questo tasto conservi la partita in uno dei tre slot, o torni alla schermata d’avvio.' },
+    { sel: '#hud [data-a=aiuto]', t: 'Se ti serve aiuto', x: 'La prima volta che premi un tasto, il gioco ti spiega a cosa serve. Dal punto interrogativo rileggi la guida, rifai il tutorial, apri le Impostazioni con audio e velocità, o spegni le spiegazioni. Buon lavoro!' },
   ],
 };
 </script>
@@ -2377,8 +2482,9 @@ const AIUTO = {
   let tab = 'paz', app = 'avvisi', aperto = null, claudeAI = null, chat = {}, M = null, giornoSala = 0, occupatoAI = false, ultimaCarta = null;
   const S = () => E.S;
   // ---------- preferenze: valgono per tutte le partite, la partita tiene la sua copia di azioni e difficoltà ----------
-  const CI = 'primo-turno-imp'; let pref = { az: 48, diff: 'reparto', interventi: 'completi', sangue: 'realistico', ia: null, perm: null }; try { pref = { ...pref, ...JSON.parse(localStorage.getItem(CI) || '{}') }; } catch { }
+  const CI = 'primo-turno-imp'; let pref = { az: 48, diff: 'reparto', interventi: 'completi', sangue: 'realistico', ia: null, perm: null, aud: 1, mus: 40, eff: 75, vel: 'normale' }; try { pref = { ...pref, ...JSON.parse(localStorage.getItem(CI) || '{}') }; } catch { }
   if (!DIFFICOLTA[pref.diff]) pref.diff = 'reparto'; if (!AZIONI.includes(pref.az)) pref.az = 48;
+  const VEL = { lenta: .6, normale: 1, veloce: 1.6, massima: 2.6 }, vel = () => VEL[pref.vel] || 1, AUDIO = creaAudio(), suonoImp = () => AUDIO.imposta({ on: pref.aud, mus: pref.mus, eff: pref.eff }); if (!VEL[pref.vel]) pref.vel = 'normale'; suonoImp();
   const ricordaImp = () => { try { localStorage.setItem(CI, JSON.stringify(pref)); } catch { } };
   const permBase = d => Object.fromEntries(Object.keys(COMPITI).map(k => [k, DIFFICOLTA[d].ia.includes(k) ? 1 : 0]));
   const inGioco = () => !!S() && !$('gioco').hidden, diffOra = () => inGioco() ? E.imp().diff : pref.diff, azOra = () => inGioco() ? E.imp().azN ?? E.imp().az : pref.az;
@@ -2409,24 +2515,53 @@ const AIUTO = {
     $('spec').innerHTML = gi.map((k, i) => `<label class="scelta" style="--c:${REPARTI[k].col}"><input type="radio" name="sp" value="${k}" ${k === 'ortopedia' ? 'checked' : ''}><b><i></i>${REPARTI[k].n}</b><span>${REPARTI[k].ob}. ${REPARTI[k].desc} ${REPARTI[k].letti} posti letto.</span></label>`).join('');
     $('assist').innerHTML = Object.entries(ASSISTENTI).filter(([, a]) => !a.e).map(([k, a], i) => `<label class="scelta" style="--c:#d9431f"><input type="radio" name="as" value="${k}" ${i ? '' : 'checked'}><div class="aiu">${vAiu(k)}<b>${a.n}</b></div><span>${a.r}. ${a.d}</span><span class="stt"><span>Persuasione ${a.pe}</span><span>Sforzo ${a.en}</span><span>Zaino ${a.cap}</span></span></label>`).join(''); rigaImp();
     const F = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-    let s = `<circle cx="560" cy="70" r="38" fill="#fff3c9"/><path d="M0 190q90-50 190-20t200-20 330 10v140H0z" fill="#e98f5f"/>` + F(300, 70, 330, 190, '#fbf6ea') + F(300, 58, 330, 18, '#0e3b49') + F(230, 130, 80, 130, '#f1e4cb') + F(230, 122, 80, 12, '#1f7a8c') + F(630, 110, 90, 150, '#f1e4cb') + F(630, 102, 90, 12, '#cf5c8a');
+    const scenaSvg = (dott, largo) => { let s = `<circle cx="560" cy="70" r="38" fill="#fff3c9"/><path d="M0 190q90-50 190-20t200-20 330 10v140H0z" fill="#e98f5f"/>` + (largo ? `<path d="M1 189q-160 66-340 6t-420 30-700 40v40H1zM719 180q150-50 330 0t420-10 700 90v40H719z" fill="#e98f5f"/>` : '') + F(300, 70, 330, 190, '#fbf6ea') + F(300, 58, 330, 18, '#0e3b49') + F(230, 130, 80, 130, '#f1e4cb') + F(230, 122, 80, 12, '#1f7a8c') + F(630, 110, 90, 150, '#f1e4cb') + F(630, 102, 90, 12, '#cf5c8a');
     for (let r = 0; r < 3; r++) for (let i = 0; i < 7; i++) if (!(r === 2 && i > 1 && i < 5)) s += F(318 + i * 43, 90 + r * 46, 27, 28, (i * 3 + r) % 4 ? '#8ec9dc' : '#ffe08a') + F(318 + i * 43, 114 + r * 46, 27, 4, '#d9ccb0');
     s += F(400, 184, 122, 76, '#0e3b49') + F(408, 192, 51, 68, '#bfe6f0') + F(463, 192, 51, 68, '#bfe6f0') + F(388, 174, 146, 14, '#d9431f') + F(452, 18, 14, 46, '#d9431f') + F(436, 34, 46, 14, '#d9431f');
-    s += `<path d="M0 256h720v44H0z" fill="#58646b"/><path d="M20 282h60m40 0h60m40 0h60m40 0h60m40 0h60m40 0h60m40 0h60" stroke="#f4f0e4" stroke-width="5"/>`;
+    s += (largo ? '<path d="M-2000 256h4720v44H-2000z" fill="#58646b"/>' : '') + `<path d="M0 256h720v44H0z" fill="#58646b"/><path d="M20 282h60m40 0h60m40 0h60m40 0h60m40 0h60m40 0h60m40 0h60" stroke="#f4f0e4" stroke-width="5"/>`;
     s += `<g transform="translate(560 204)"><rect width="130" height="62" rx="9" fill="#fff"/><path d="M92 10h22l14 24v10H92z" fill="#8ec9dc"/><path d="M0 34h90v9H0zM36 12h11v34H36zM24 23h35v11H24z" fill="#d9431f"/><circle cx="28" cy="64" r="12" fill="#24343e"/><circle cx="104" cy="64" r="12" fill="#24343e"/><rect x="70" y="-7" width="18" height="8" rx="3" fill="#2a8fd0"/></g>`;
-    s += `<g transform="translate(38 62) scale(3.150)">${volto({ asp: 6, c: '#fff', sotto: '#1f7a8c' })}<path d="M12 50q-4 8-3 16h7V49zM52 50q4 8 3 16h-7V49z" fill="#d9431f"/></g>`;
-    $('scenaInizio').innerHTML = s; $('scenaInizio').setAttribute('viewBox', '0 0 720 272');
-    const v = leggi(); if (v && !v.fine) { $('riprendi').hidden = false; $('riprendi').innerHTML = `<span><b>${br(v.spec)}</b>, ${v.giorni ? `giorno ${v.giorno} di ${v.giorni}` : `carriera, giorno ${v.giorno}`}, ore ${v.ora}</span>${bt('riprendi', 'Riprendi la partita', { cl: 'primo' })}`; }
+    s += `<g transform="${dott}">${volto({ asp: 6, c: '#fff', sotto: '#1f7a8c' })}<path d="M12 50q-4 8-3 16h7V49zM52 50q4 8 3 16h-7V49z" fill="#d9431f"/></g>`;
+    return s; };
+    $('scenaInizio').innerHTML = scenaSvg('translate(38 62) scale(3.150)'); $('scenaInizio').setAttribute('viewBox', '0 0 720 272');
+    $('scenaLancio').innerHTML = scenaSvg('translate(236 26) scale(3.900)', 1); $('scenaLancio').setAttribute('viewBox', '256 4 460 268'); $('scenaLancio').setAttribute('preserveAspectRatio', 'xMidYMax meet');
+    $('suNuovo').innerHTML = su('Nuovo gioco', 'Scegli reparto, nome e assistente'); lancio();
   }
+  // ---------- schermata d'avvio e partite salvate: un salvataggio automatico più tre slot ----------
+  const IL = { play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', piu: '<path d="M12 4v16M4 12h16"/>', ing: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>', ind: '<path d="M15 5l-7 7 7 7"/>', salva: '<path d="M4 4h12l4 4v12H4zM8 4v5h7V4M8 20v-6h8v6"/>' }, il = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IL[k]}</svg>`;
+  const su = (t, s) => `<button type="button" data-a="indietro" aria-label="Torna alla schermata d’avvio">${il('ind')}</button><div><h2>${t}</h2><p>${s}</p></div>`;
+  const NS = 3, KS = n => 'primo-turno-slot-' + n, leggiSlot = n => { try { const v = JSON.parse(localStorage.getItem(KS(n))); return v && v.spec ? v : null; } catch { return null; } };
+  const viva = () => { const v = leggi(); return v && v.spec && !v.fine ? v : null; };
+  const nuda = v => JSON.stringify({ ...v, quando: 0 }), alSicuro = v => { const q = nuda(v); for (let n = 1; n <= NS; n++) { const z = leggiSlot(n); if (z && nuda(z) === q) return true; } return false; };
+  const punto1 = v => `${v.giorni ? `Giorno ${v.giorno} di ${v.giorni}` : `Carriera, giorno ${v.giorno}`}, ore ${v.ora}`;
+  function data(q) { if (!q) return ''; const d = new Date(q), o = new Date(), h = d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }), g = Math.round((new Date(o).setHours(0, 0, 0, 0) - new Date(q).setHours(0, 0, 0, 0)) / 864e5); return (g === 0 ? 'oggi' : g === 1 ? 'ieri' : 'il ' + d.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', ...(d.getFullYear() !== o.getFullYear() ? { year: 'numeric' } : {}) })) + ' alle ' + h; }
+  const carta = (v, eti, col, tasti, auto) => `<div class="slot" style="--c:${col}"><div class="a">${svg({ asp: 6, f: v.f, c: '#fff', sotto: REPARTI[v.spec].col })}<div><div class="nm"><b>${(v.f ? 'Dott.ssa ' : 'Dott. ') + esc(v.nome)}</b><span class="nn">${eti}</span></div><span>${br(v.spec)}</span><span class="nota">${punto1(v)}<br>${auto ? 'Salvata da sola' : 'Salvata'} ${data(v.quando)}</span></div></div><div class="b">${tasti}</div></div>`;
+  const vuoto = (n, t) => `<div class="slot v"><div><b>Slot ${n}</b><span class="nota">Vuoto</span></div>${t}</div>`;
+  const slots = (pieno, libero) => Array.from({ length: NS }, (_, i) => i + 1).map(n => { const v = leggiSlot(n); return v ? carta(v, 'Slot ' + n, scur(REPARTI[v.spec].col), pieno(n)) : vuoto(n, libero(n)); }).join('');
+  function mostra(k) { for (const q of ['lancio', 'partite', 'inizio', 'gioco']) $(q).hidden = q !== k; scrollTo(0, 0); }
+  function lancio() {
+    const v = viva(), n = [1, 2, 3].map(leggiSlot).filter(Boolean).sort((a, b) => b.quando - a.quando), u = v || n[0];
+    $('vociLancio').innerHTML = `<button type="button" data-a="continua" class="primo"${u ? '' : ' disabled'}>${il('play')}<span>Continua partita<small>${u ? `${br(u.spec)}, giorno ${u.giorno}, ore ${u.ora}` : 'Nessuna partita salvata'}</small></span></button><button type="button" data-a="nuovoGioco" class="n">${il('piu')}<span>Nuovo gioco</span></button><button type="button" data-a="imp" class="i">${il('ing')}<span>Impostazioni</span></button>`; mostra('lancio');
+  }
+  function partite() {
+    const v = viva(); $('partite').innerHTML = `<div class="su">${su('Continua partita', 'Scegli quale riprendere')}</div><div class="cc">${v ? carta(v, 'Ultima', '#1f7a8c', bt('riprendi', 'Riprendi da qui', { cl: 'primo' }), 1) : ''}${slots(n => bt('caricaSlot', 'Carica', { n, cl: 'primo' }) + bt('eliminaSlot', 'Elimina', { n }), () => '')}<p class="nota">Il gioco salva da solo l’ultimo punto. Durante la partita, il tasto Salva in alto la conserva in uno dei tre slot.</p></div>`; mostra('partite');
+  }
+  // Salva nel suo slot la partita aperta, oppure l'ultima salvata da sola se siamo ancora nella schermata d'avvio
+  let dopoSalva = null;
+  function scriviSlot(n) { if (inGioco()) salva(); const v = inGioco() ? { ...S(), quando: Date.now() } : viva(); if (!v) return false; try { localStorage.setItem(KS(n), JSON.stringify({ ...v, quando: Date.now() })); return true; } catch { return false; } }
+  function fSalva() { const v = inGioco() ? S() : viva(); if (!v) return null; return testa('', 'Salva partita', `${br(v.spec)}, giorno ${v.giorno}, ore ${v.ora}`) + slots(n => bt('salvaSlot', 'Sovrascrivi', { n }), n => bt('salvaSlot', 'Salva qui', { n, cl: 'primo' })) + `<p class="nota">Prima di sovrascrivere ti viene chiesta conferma.</p>` + (inGioco() ? bt('avvioVai', 'Torna alla schermata d’avvio', { cl: 'centro' }) : ''); }
+  const fChiedi = o => testa('', o.h, o.s) + `<div class="op">${o.op.map(([a, t, x]) => bt(a, t, x)).join('')}</div>`;
+  // Prima di sostituire l'ultima partita, se non è in uno slot, propone di salvarla
+  function guardia(f) { const v = viva(); if (!v || alSicuro(v)) return f(); dopoSalva = f; apri({ t: 'chiedi', h: 'Salvare la partita in corso?', s: `${br(v.spec)}, giorno ${v.giorno}: l’ultimo punto non è in uno slot`, op: [['salvaOra', 'Salvala in uno slot', { cl: 'primo' }], ['oltre', 'Prosegui senza salvarla', { sub: 'verrà sostituita dalla nuova partita' }], ['chiudi', 'Annulla']] }); }
+  function poiSalva() { const f = dopoSalva; dopoSalva = null; if (f) { aperto = null; if (fin.open) fin.close(); f(); } }
   function rigaImp() { $('vaiImp').innerHTML = `Azioni, difficoltà, interventi, IA<small>${pref.az ? pref.az + ' azioni al giorno' : 'azioni illimitate'}, ${DIFFICOLTA[pref.diff].n.toLowerCase()}, interventi ${{ completi: 'completi', brevi: 'brevi', salta: 'saltati' }[pref.interventi]}, IA ${pref.ia === false ? 'spenta' : 'accesa'}</small>`; }
   function carica(s) { if (!s.imp && pref.ia === null) { pref.ia = false; ricordaImp(); } E.carica(s); }
   const leggi = () => { try { return JSON.parse(localStorage.getItem(CH)); } catch { return null; } };
-  const salva = () => { try { localStorage.setItem(CH, JSON.stringify(S())); } catch { } };
+  const salva = () => { try { localStorage.setItem(CH, JSON.stringify({ ...S(), quando: Date.now() })); } catch { } };
   $('avvio').addEventListener('submit', e => e.preventDefault());
   $('entra').addEventListener('click', () => { const f = new FormData($('avvio')); E.nuova({ spec: f.get('sp'), nome: $('nome').value.trim() || 'Novelli', f: +$('titolo').value, giorni: +$('durata').value, assistente: f.get('as'), imp: { az: pref.az, diff: pref.diff } }); if (pref.ia === null) { pref.ia = true; ricordaImp(); } if ($('conTutorial').checked) passo = 0; entra(); });
   function entra() {
-    $('inizio').hidden = true; $('gioco').hidden = false; tab = 'paz'; chat = {};
-    if (!M) M = creaMondo(D, E, $('tela'), { persona: id => spiega('pers', () => apri({ t: 'pers', id })), degente: id => spiega('deg', () => apri({ t: 'deg', id })), paziente: id => spiega('paz', () => apri({ t: 'paz', id })), punto: punto, entra: k => vai(k), esci: () => { M.campus(); tutto(); }, squadra: () => { tab = 'medico'; tutto(); $('titSquadra')?.scrollIntoView(); } });
+    mostra('gioco'); tab = 'paz'; chat = {}; turno++; iaVia = false; iaScelta = null; iaTesto = ''; for (const k in iaUna) delete iaUna[k];
+    if (!M) M = creaMondo(D, E, $('tela'), { vel, persona: id => spiega('pers', () => apri({ t: 'pers', id })), degente: id => spiega('deg', () => apri({ t: 'deg', id })), paziente: id => spiega('paz', () => apri({ t: 'paz', id })), punto: punto, entra: k => vai(k), esci: () => { M.campus(); tutto(); }, squadra: () => { tab = 'medico'; tutto(); $('titSquadra')?.scrollIntoView(); } });
     M.vai(S().dove); M.avvia(); aperto = null; tutto(); if (passo >= 0) mostraPasso(); else scena();
   }
   function punto(k) { const n = k === 'sala' ? 'tabellone' : k; spiega(n, () => punto2(k)); M.libera(); }
@@ -2434,12 +2569,12 @@ const AIUTO = {
   function vai(k) { const r = E.vai(k); if (!r.ok) { avviso(r.m, 0); if (M.luogo !== 'campus') M.campus(); return false; } M.vai(k); if (r.m) avviso(r.m, 1); tutto(); return true; }
 
   // ---------- testata, avvisi, navigazione ----------
-  let tAv; function avviso(m, ok = 1) { if (!m) return; const a = $('avviso'); (fin.open ? fin : $('mondo')).append(a); a.textContent = m; a.className = 'si' + (ok ? '' : ' no'); clearTimeout(tAv); tAv = setTimeout(() => a.className = '', 3600); }
+  let tAv; function avviso(m, ok = 1) { if (!m) return; AUDIO.suona(ok ? 'ok' : 'no', .4); const a = $('avviso'); (fin.open ? fin : $('mondo')).append(a); a.textContent = m; a.className = 'si' + (ok ? '' : ' no'); clearTimeout(tAv); tAv = setTimeout(() => a.className = '', 3600); }
   function fai(r) { if (r && r.m) avviso(r.m, r.ok); tutto(); scena(); return r; }
   const fatti = () => S().giorni ? S().stat.ok : S().stat.ok - S().sett.ok;
   const occ = k => S().letti[k].length - E.liberi(k);
   function hud() {
-    const s = S(), n = E.pmax(); $('hud').innerHTML = `<button type="button" data-a="info" data-k="ora" class="ora">${s.ora}:00<small>Giorno ${s.giorno}${s.giorni ? ' di ' + s.giorni : ''}</small></button><button type="button" data-a="info" data-k="pa" class="pa" aria-label="Azioni rimaste: ${s.pa}"><span>Azioni</span>${E.senzaFine() ? '<b>illimitate</b>' : Math.max(n, s.pa) > 6 ? `<b>${s.pa}</b>` : Array.from({ length: Math.max(n, s.pa) }, (_, i) => `<i class="${i < s.pa ? '' : 'v'}"></i>`).join('')}</button><button type="button" data-a="info" data-k="stress" class="mis">Stress ${Math.round(s.stress)}<div><i style="width:${s.stress}%;background:${s.stress > 70 ? '#ff6b57' : s.stress > 45 ? '#ffb627' : '#6fdc9a'}"></i></div></button><button type="button" data-a="info" data-k="rep" class="mis">Reputazione ${Math.round(s.rep)}<div><i style="width:${s.rep}%;background:#7cc6f2"></i></div></button><button type="button" data-a="info" data-k="ok" class="mis">${s.giorni ? 'Risolti' : 'Settimana'} ${fatti()} di ${E.meta()}<div><i style="width:${Math.min(100, fatti() / E.meta() * 100)}%;background:#ffcf3f"></i></div></button><button type="button" data-a="info" data-k="euro" class="eur">${s.euro} €</button><button type="button" class="q" data-a="aiuto" aria-label="Aiuto">?</button>`;
+    const s = S(), n = E.pmax(); $('hud').innerHTML = `<button type="button" data-a="info" data-k="ora" class="ora">${s.ora}:00<small>Giorno ${s.giorno}${s.giorni ? ' di ' + s.giorni : ''}</small></button><button type="button" data-a="info" data-k="pa" class="pa" aria-label="Azioni rimaste: ${s.pa}"><span>Azioni</span>${E.senzaFine() ? '<b>illimitate</b>' : Math.max(n, s.pa) > 6 ? `<b>${s.pa}</b>` : Array.from({ length: Math.max(n, s.pa) }, (_, i) => `<i class="${i < s.pa ? '' : 'v'}"></i>`).join('')}</button><button type="button" data-a="info" data-k="stress" class="mis">Stress ${Math.round(s.stress)}<div><i style="width:${s.stress}%;background:${s.stress > 70 ? '#ff6b57' : s.stress > 45 ? '#ffb627' : '#6fdc9a'}"></i></div></button><button type="button" data-a="info" data-k="rep" class="mis">Reputazione ${Math.round(s.rep)}<div><i style="width:${s.rep}%;background:#7cc6f2"></i></div></button><button type="button" data-a="info" data-k="ok" class="mis">${s.giorni ? 'Risolti' : 'Settimana'} ${fatti()} di ${E.meta()}<div><i style="width:${Math.min(100, fatti() / E.meta() * 100)}%;background:#ffcf3f"></i></div></button><button type="button" data-a="info" data-k="euro" class="eur">${s.euro} €</button><button type="button" class="q s" data-a="salva" aria-label="Salva partita">${il('salva')}</button><button type="button" class="q" data-a="aiuto" aria-label="Aiuto">?</button>`;
     const c = M.luogo === 'campus'; $('posto').innerHTML = c ? 'Cortile dell’ospedale' : REPARTI[M.luogo].n + (s.letti[M.luogo] ? `<small>${occ(M.luogo)} letti occupati su ${s.letti[M.luogo].length}</small>` : '');
     const ch = s.chiamate.find(x => x.dep === s.dove && M.luogo === s.dove);
     $('rapidi').innerHTML = (c ? bt('rientra', 'Rientra', { cl: 'mappa', sub: br(s.dove) }) : bt('campus', 'Cambia reparto', { cl: 'mappa', sub: s.passi ? 'spostamento gratis' : 'spostarsi costa 1' })) + (ch ? bt('rispondi', 'Fai la consulenza', { cl: 'scuro', id: ch.id, sub: '1 azione' }) : '') + (E.potere('tempo') && E.usabile('tempo') && !s.pa ? bt('potere', 'Ferma il tempo', { k: 'tempo', cl: 'scuro', sub: '+4 azioni' }) : '') + bt('ora', 'Fine dell’ora', { cl: 'primo', sub: E.senzaFine() ? 'quando vuoi' : s.pa ? `hai ancora ${s.pa} ${s.pa === 1 ? 'azione' : 'azioni'}` : 'azioni finite' }); segnaIA();
@@ -2528,7 +2663,7 @@ const AIUTO = {
   fin.addEventListener('cancel', e => { if (aperto && ['scena', 'fine'].includes(aperto.t)) e.preventDefault(); });
   fin.addEventListener('close', () => { if (aperto && aperto.t !== 'scena') aperto = null; if (M) M.libera(); setTimeout(() => S() && !$('gioco').hidden && scena(), 0); });
   fin.addEventListener('click', e => { if (e.target === fin && aperto && !['scena', 'fine'].includes(aperto.t)) chiudi(); });
-  function disegnaFin() { const f = { deg: fDeg, paz: fPaz, pers: fPers, aiuto: fAiuto, guida: fGuida, scena: fScena, fine: fFine, slot: fSlot, conf: fConf, imp: fImp, opera: fOpera }[aperto.t]; const h = f(aperto); if (h === null) return chiudi(); const y = $('dentro').scrollTop, ch = $('msgAI')?.value; $('dentro').innerHTML = h; $('dentro').scrollTop = y; if (ch && $('msgAI')) $('msgAI').value = ch; const c = $('chat'); if (c) c.scrollTop = 1e6; }
+  function disegnaFin() { const f = { deg: fDeg, paz: fPaz, pers: fPers, aiuto: fAiuto, guida: fGuida, scena: fScena, fine: fFine, slot: fSlot, conf: fConf, salva: fSalva, chiedi: fChiedi, imp: fImp, opera: fOpera }[aperto.t]; const h = f(aperto); if (h === null) return chiudi(); const y = $('dentro').scrollTop, ch = $('msgAI')?.value; $('dentro').innerHTML = h; $('dentro').scrollTop = y; if (ch && $('msgAI')) $('msgAI').value = ch; const c = $('chat'); if (c) c.scrollTop = 1e6; }
   const testa = (v, t, s, c, x = 1) => `<div class="testa" style="--c:${c || '#0e3b49'}">${v}<div><h2>${t}</h2><p>${s}</p></div>${x && v ? '<button type="button" class="q" data-a="spiegami" aria-label="Spiegami un tasto">?</button>' : ''}${x ? '<button type="button" class="x" data-a="chiudi" aria-label="Chiudi">×</button>' : ''}</div>`;
   const scur = c => ({ '#e0a21b': '#94660a', '#ef7d1a': '#b85508', '#2a8fd0': '#1c6fa6', '#2e9e5b': '#1f7d45', '#a9b1b7': '#5f6a71', '#d9822b': '#a85d12', '#cf5c8a': '#b03f6e', '#b5653b': '#96502b', '#e4502e': '#c23a1b' }[c] || c);
   function fDeg(o) { const r = E.deg(o.id); if (!r) return null; const x = r.d; return testa(svg({ asp: x.asp, f: x.f, v: x.eta > 62, c: '#a8c3cf' }), esc(x.n), `${x.eta} ${x.eta === 1 ? 'anno' : 'anni'}. ${br(r.w)}, camera ${1 + (r.i >> 2)}, letto ${1 + r.i % 4}.`, scur(REPARTI[r.w].col)) + `<p>${statoDeg(x)}</p>${x.mio ? azDeg(x) : '<p class="nota">È in carico ai tuoi colleghi: dimissioni e trasferimenti li decidono loro. Il tuo giro visite li accelera.</p>'}`; }
@@ -2601,8 +2736,9 @@ const AIUTO = {
     return op;
   }
   function fFine() { const s = S(), f = s.fine, p = E.ruolo(s.spec, 'primario')[0]; if (f.carriera) return testa(vAg(p), 'La tua carriera', `${esc(p.n)}, ${E.nomeRuolo(p).toLowerCase()} di ${br(s.spec)}`, f.vinto ? '#1f7d45' : '#a85d12', 0) + `<p class="voce">${f.vinto ? '“Qui dentro la ricorderanno a lungo.”' : '“Ha fatto quello che ha potuto. In bocca al lupo.”'}</p><div class="due"><div><p class="gr">${s.giorno}</p>${s.giorno > 1 ? 'giorni' : 'giorno'} di lavoro</div><div><p class="gr okk">${s.stat.ok}</p>casi risolti</div><div><p class="gr noo">${s.stat.ko + s.stat.via}</p>persi</div><div><p class="gr info">${s.stat.cons}</p>consulenze riuscite</div><div><p class="gr">${s.poteri.length} di ${Object.keys(POTERI).length}</p>superpoteri</div><div><p class="gr">${s.letti[s.spec].length}</p>posti letto</div></div><p>Grado raggiunto: <b>${f.voto}</b>.</p>${bt('menu', 'Nuova partita', { cl: 'primo grande' })}`; return testa(vAg(p), f.vinto ? 'Benvenut' + (s.f ? 'a' : 'o') + ' in squadra' : 'Non ancora', `${esc(p.n)}, ${E.nomeRuolo(p).toLowerCase()} di ${br(s.spec)}`, f.vinto ? '#1f7d45' : '#a85d12', 0) + `<p class="voce">${f.vinto ? '“Ha retto il ritmo e ha portato a casa i pazienti. Da domani il suo nome è sul tabellone.”' : '“C’è stoffa, ma i pazienti hanno aspettato troppo. Riproviamo da capo.”'}</p><div class="due"><div><p class="gr">${f.pt}/100</p>${f.voto}</div><div><p class="gr okk">${s.stat.ok} di ${E.meta()}</p>casi risolti</div><div><p class="gr noo">${s.stat.ko + s.stat.via}</p>persi</div><div><p class="gr info">${s.stat.cons}</p>consulenze riuscite</div><div><p class="gr">${Math.round(s.rep)}</p>reputazione</div><div><p class="gr">${s.stat.errati}</p>diagnosi sbagliate</div></div>${bt('menu', 'Nuova partita', { cl: 'primo grande' })}`; }
-  const fConf = o => o.car ? testa('', 'Chiudere la carriera?', 'Vedrai il bilancio finale e la partita terminerà') + `<div class="op">${bt('finecarSi', 'Sì, chiudi la carriera', { cl: 'primo' })}${bt('chiudi', 'No, continua')}</div>` : testa('', 'Ricominciare?', 'La partita in corso andrà persa') + `<div class="op">${bt('menu', 'Sì, ricomincia', { cl: 'primo' })}${bt('chiudi', 'No, continua')}</div>`;
-  function scena() { if (passo >= 0) return; if (S().fine) { if (!S().scene.length) return apri({ t: 'fine' }); } if (S().scene.length && (!aperto || aperto.t === 'scena')) apri({ t: 'scena' }); else if (!S().scene.length && aperto && aperto.t === 'scena') chiudi(); }
+  const fConf = o => o.car ? testa('', 'Chiudere la carriera?', 'Vedrai il bilancio finale e la partita terminerà') + `<div class="op">${bt('finecarSi', 'Sì, chiudi la carriera', { cl: 'primo' })}${bt('chiudi', 'No, continua')}</div>` : testa('', 'Ricominciare?', 'L’ultimo punto salvato da solo si cancella. Le partite nei tre slot restano') + `<div class="op">${bt('menu', 'Sì, ricomincia', { cl: 'primo' })}${bt('chiudi', 'No, continua')}</div>`;
+  let ultScena = null; function suonaScena() { const v = E.vista(), k = v && S().scene[0]; if (!v || k === ultScena) return; ultScena = k; AUDIO.suona(v.tipo === 'esito' ? (v.s.ok ? 'bene' : 'male') : v.tipo === 'settimana' ? (v.s.bene ? 'bene' : 'male') : { perso: 'male', potere: 'bene', chiamata: 'telefono', consulto: 'telefono', imprevisto: 'avviso', notte: 'ora' }[v.tipo] || 'carta'); }
+  function scena() { if (passo >= 0) return; if (S().fine) { if (!S().scene.length) { if (!aperto || aperto.t !== 'fine') AUDIO.suona(S().fine.vinto ? 'bene' : 'male'); return apri({ t: 'fine' }); } } if (S().scene.length && (!aperto || aperto.t === 'scena')) { suonaScena(); apri({ t: 'scena' }); } else if (!S().scene.length && aperto && aperto.t === 'scena') chiudi(); }
 
   // ---------- conversazione libera con un personaggio ----------
   async function parlaAI(id, t) {
@@ -2640,7 +2776,7 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
   nota.addEventListener('close', () => { poi = null; });
   // La prima volta (o sempre) la spiegazione arriva prima dell'azione
   function spiega(k, f, det) { if (!k || !TX[k] || !prima(k)) return f(); mostraNota(k, { det, f: () => { segna(k); f(); } }); }
-  const LIBERI = ['notaSi', 'notaNo', 'notaMai', 'chiudi', 'modo', 'fineModo', 'gAvanti', 'gIndietro', 'gSalta', 'tutorial', 'guida', 'spiegami', 'menu', 'scegli', 'riprendi', 'info', 'finecarSi', 'imp', 'az', 'diff', 'inter', 'sangue', 'iaSw', 'iaP', 'iaBase', 'opera'];
+  const LIBERI = ['notaSi', 'notaNo', 'notaMai', 'chiudi', 'modo', 'fineModo', 'gAvanti', 'gIndietro', 'gSalta', 'tutorial', 'guida', 'spiegami', 'menu', 'scegli', 'riprendi', 'info', 'finecarSi', 'imp', 'az', 'diff', 'inter', 'sangue', 'iaSw', 'iaP', 'iaBase', 'opera', 'continua', 'nuovoGioco', 'indietro', 'caricaSlot', 'eliminaSlot', 'eliminaSi', 'salvaSlot', 'salvaSi', 'avvioVai', 'oltre', 'salvaOra', 'aud', 'vel'];
   function premi(d, no, b) {
     const k = chiave(d), det = d.a === 'assumi' ? ASSISTENTI[d.k].n + ': ' + ASSISTENTI[d.k].d : d.a === 'compra' ? NEGOZIO[d.k].n + ': ' + NEGOZIO[d.k].d : d.a === 'lavori' ? LAVORI[d.k].n + ': ' + E.costoLav(d.k) + ' €' : ['prendi', 'posa'].includes(d.a) || d.o === 'rifornisci' ? OGGETTI[d.k].n + ': ' + OGGETTI[d.k].d : '';
     if (modo && !LIBERI.includes(d.a)) { if (k) mostraNota(k, { det, ...(no ? { no: motivo(d, b) } : {}) }); return; }
@@ -2649,15 +2785,20 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
     spiega(k, () => AZ[d.a](d), det);
   }
   function bandiera() { $('banda')?.remove(); if (!modo) return; const e = document.createElement('div'); e.id = 'banda'; e.innerHTML = '<span>Tocca un tasto: ti dico a cosa serve</span>' + bt('fineModo', 'Fine'); (fin.open ? fin : document.body).append(e); }
-  const fAiuto = () => testa('', 'Aiuto', 'Scegli cosa ti serve') + `<div class="op">${bt('tutorial', 'Rifai il tutorial', { sub: 'una visita guidata di tutte le funzioni' })}${bt('spiegami', 'Spiegami un tasto', { sub: 'tocchi un tasto e leggi a cosa serve, senza usarlo' })}${bt('guida', 'Guida completa', { sub: 'tutti i tasti spiegati, divisi per argomento' })}${bt('imp', 'Impostazioni', { sub: 'azioni al giorno, difficoltà, interventi, intelligenza artificiale' })}</div><h3>Spiegazioni prima dei tasti</h3><div class="chips">${[['prima', 'La prima volta'], ['sempre', 'Sempre'], ['mai', 'Mai']].map(([k, n]) => bt('modo', n, { k, cl: segnati.modo === k ? 'scuro' : '' })).join('')}</div><p class="nota">${{ prima: 'Ogni tasto si presenta la prima volta che lo premi.', sempre: 'Ogni tasto si spiega ogni volta, prima di agire.', mai: 'I tasti agiscono subito. Le spiegazioni restano nella guida.' }[segnati.modo]}</p>`;
+  const fAiuto = () => testa('', 'Aiuto', 'Scegli cosa ti serve') + `<div class="op">${bt('tutorial', 'Rifai il tutorial', { sub: 'una visita guidata di tutte le funzioni' })}${bt('spiegami', 'Spiegami un tasto', { sub: 'tocchi un tasto e leggi a cosa serve, senza usarlo' })}${bt('guida', 'Guida completa', { sub: 'tutti i tasti spiegati, divisi per argomento' })}${bt('salva', 'Salva partita', { sub: 'in uno dei tre slot' })}${bt('imp', 'Impostazioni', { sub: 'audio, velocità, azioni al giorno, difficoltà, interventi, intelligenza artificiale' })}</div><h3>Spiegazioni prima dei tasti</h3><div class="chips">${[['prima', 'La prima volta'], ['sempre', 'Sempre'], ['mai', 'Mai']].map(([k, n]) => bt('modo', n, { k, cl: segnati.modo === k ? 'scuro' : '' })).join('')}</div><p class="nota">${{ prima: 'Ogni tasto si presenta la prima volta che lo premi.', sempre: 'Ogni tasto si spiega ogni volta, prima di agire.', mai: 'I tasti agiscono subito. Le spiegazioni restano nella guida.' }[segnati.modo]}</p>`;
   const fGuida = () => testa('', 'Guida completa', 'Tutti i tasti e le funzioni') + Object.entries(AIUTO.TASTI).map(([g, v]) => `<details><summary>${g}</summary>${Object.values(v).map(([t, x, c]) => `<div class="ogg" style="display:block"><b>${t}</b><p>${x}${c ? ' ' + c : ''}</p></div>`).join('')}</details>`).join('') + `<details><summary>Situazioni di gioco</summary>${Object.entries(AIUTO.SCENE).map(([k, x]) => `<div class="ogg" style="display:block"><b>${{ carta: 'Carta del paziente', evento: 'Carta imprevisto', consulto: 'Il consulente viene da te', chiamata: 'Ti chiamano in consulenza', imprevisto: 'Imprevisto durante la cura', esito: 'Esito della cura', perso: 'Paziente perso', notte: 'La notte', settimana: 'La valutazione settimanale', potere: 'Un nuovo superpotere', direzione: 'La Direzione in visita' }[k]}</b><p>${x}</p></div>`).join('')}</details>` + bt('aiuto', 'Torna all’aiuto');
 
   // ---------- impostazioni ----------
   const seg = (a, L, su) => `<div class="seg ${a}">${L.map(([k, n]) => `<button type="button" data-a="${a}" data-k="${k}" aria-pressed="${String(k) === String(su)}">${n}</button>`).join('')}</div>`;
   const swi = (a, k, n, d, on) => `<button type="button" class="sw" role="switch" data-a="${a}" data-k="${k}" aria-checked="${!!on}"><span><b>${n}</b><span class="nota">${d}</span></span><i></i></button>`;
+  const vol = (k, n) => `<label class="vol"><span>${n}</span><input type="range" min="0" max="100" step="5" data-vol="${k}" value="${pref[k]}" style="--v:${pref[k]}%"><span>${pref[k]}%</span></label>`;
+  $('dentro').addEventListener('input', e => { const k = e.target.dataset.vol; if (!k) return; pref[k] = +e.target.value; e.target.style.setProperty('--v', pref[k] + '%'); e.target.nextElementSibling.textContent = pref[k] + '%'; suonoImp(); ricordaImp(); });
+  $('dentro').addEventListener('change', e => { if (e.target.dataset.vol === 'eff') AUDIO.suona('ok'); });
   function fImp() {
     const g = inGioco(), az = azOra(), df = diffOra(), P = perm(), on = pref.ia === null ? !g : pref.ia, ora = az ? az / 12 : 0;
     return testa('', 'Impostazioni', g ? 'Valgono per questa partita e per le prossime' : 'Valgono per la partita che inizi')
+      + `<section class="sez"><h3>Audio</h3>${swi('aud', '', 'Suoni attivi', 'Spegne o accende tutto l’audio', pref.aud)}<div class="${pref.aud ? '' : 'spento'}">${vol('mus', 'Musica')}${vol('eff', 'Effetti')}</div></section>`
+      + `<section class="sez"><h3>Velocità del gioco</h3>${seg('vel', [['lenta', 'Lenta'], ['normale', 'Normale'], ['veloce', 'Veloce'], ['massima', 'Massima']], pref.vel)}<p class="nota">Quanto in fretta camminano i personaggi e lavora l’IA. I minigiochi non cambiano.</p></section>`
       + `<section class="sez"><h3>Azioni al giorno</h3>${seg('az', AZIONI.map(v => [v, nAz(v)]), az)}<p class="nota">${az ? `${ora} ${ora === 1 ? 'azione' : 'azioni'} ogni ora, per 12 ore. Sono le cose che puoi fare: visitare, parlare, prenotare, curare.` : 'Fai tutto quello che vuoi: il tempo passa solo quando chiudi l’ora.'}${g && E.imp().azN !== undefined ? ' <b>Il cambio vale da domattina.</b>' : ''}</p></section>`
       + `<section class="sez"><h3>Difficoltà</h3>${seg('diff', Object.entries(DIFFICOLTA).map(([k, o]) => [k, o.n]), df)}<p class="nota">${DIFFICOLTA[df].d}</p></section>`
       + `<section class="sez"><h3>Interventi e cure</h3>${seg('inter', [['completi', 'Completi'], ['brevi', 'Brevi'], ['salta', 'Salta sempre']], pref.interventi)}<p class="nota">${{ completi: 'Ti viene proposto il minigioco con tutti i passaggi: vale fino a 20 punti di riuscita in più o in meno.', brevi: 'Ti vengono proposti solo i tre passaggi decisivi: fino a 10 punti in più o in meno.', salta: 'Nessun minigioco: decide il calcolo della riuscita stimata.' }[pref.interventi]}</p></section>`
@@ -2667,7 +2808,7 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
   }
 
   // ---------- in sala: minigiochi ----------
-  const SALA = creaSala(IMMAGINI, SPRITE);
+  const SALA = creaSala(IMMAGINI, SPRITE, AUDIO);
   function fOpera(o) {
     const p = E.paz(o.id); if (!p || p.stato !== 'aperto') return null; const c = E.caso(p), G = PASSI(c), v = Math.round(E.stima(p) * 100), n = G.passi.length, k = pref.interventi, L = [['completi', 'Completo', `${n} passaggi, circa ${G.min} ${G.min > 1 ? 'minuti' : 'minuto'}. Fino a 20 punti in più o in meno`], ['brevi', 'Breve', `${G.brevi.length} passaggi decisivi, meno di un minuto. Fino a 10 punti in più o in meno`], ['salta', 'Salta', 'Decide il calcolo, con la riuscita stimata']];
     return testa(vPz(p), c.cura, `${esc(p.n)}, ${c.n.toLowerCase()}`) + `<div class="due"><div><p class="gr info">${v}%</p>riuscita stimata</div><div><p class="gr">${n}</p>passaggi</div></div><p><b>${G.fam}.</b> ${G.passi.map((q, i) => i ? q.n.toLowerCase() : q.n).join(', ')}.</p><h3>Come vuoi procedere?</h3><div class="op">${L.map(([q, t, d]) => bt('opera', t, { id: p.id, m: q, sub: d, cl: q === k ? 'primo' : '' })).join('')}</div><p class="nota">Costa 1 azione in ogni caso. Il modo proposto si cambia nelle Impostazioni.</p>`;
@@ -2676,7 +2817,7 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
   function opera(id, m) {
     const p = E.paz(id), c = E.caso(p); if (m === 'salta' || p.op) return concludiCura(id); const r = E.apriSala(id, m); if (!r.ok) return avviso(r.m, 0); salva();
     const G = PASSI(c), d = E.dif(), lv = E.liv(c.t === 'terapia' ? 'clinica' : 'mano'); if (fin.open) { aperto = null; fin.close(); }
-    SALA.apri({ titolo: `${c.cura}`, passi: m === 'brevi' ? G.brevi : G.passi, tol: d.tol * (1 + .06 * lv), cieco: d.cieco, sangue: pref.sangue, par: [[`FC ${p.stab < 50 ? 118 : 84}`, p.stab < 50], [`SpO₂ ${p.stab < 50 ? 92 : 98}%`, p.stab < 50], [`PA ${p.stab < 50 ? '92/54' : '124/72'}`, p.stab < 50]], fine(media) { E.chiudiSala(id, media); concludiCura(id); } });
+    AUDIO.battiti(p.stab < 50 ? 118 : 84); SALA.apri({ titolo: `${c.cura}`, passi: m === 'brevi' ? G.brevi : G.passi, tol: d.tol * (1 + .06 * lv), cieco: d.cieco, sangue: pref.sangue, par: [[`FC ${p.stab < 50 ? 118 : 84}`, p.stab < 50], [`SpO₂ ${p.stab < 50 ? 92 : 98}%`, p.stab < 50], [`PA ${p.stab < 50 ? '92/54' : '124/72'}`, p.stab < 50]], fine(media) { E.chiudiSala(id, media); concludiCura(id); } });
   }
 
   // ---------- intelligenza artificiale: un passo ogni pochi secondi, solo nei compiti permessi ----------
@@ -2684,6 +2825,7 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#ia')) fermoFino = Date.now() + 4500; }, true);
   function segnaIA() { if (!$('ia')) return; const on = iaOn(); $('ia').innerHTML = `<button type="button" data-a="ia" class="${on ? 'va' : ''}" aria-pressed="${on}">${on ? 'IA accesa' : 'IA spenta'}<small>${on ? esc(iaTesto || 'osserva il reparto') : 'fai tutto tu'}</small></button>`; }
   const dice = x => { if (x !== iaTesto) { iaTesto = x; segnaIA(); } };
+  let turno = 0; // cambia a ogni partita aperta: le mosse in arrivo da quella di prima non valgono più
   function battito() {
     if (!inGioco() || !iaOn() || iaVia || S().fine || passo >= 0 || modo || document.hidden || Date.now() < fermoFino || nota.open || SALA.in_corso || occupatoAI) return;
     if (S().scene.length) {
@@ -2694,11 +2836,11 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
     const m = IAG.mossa(perm()); if (!m) return; if (m.attesa) return dice(m.attesa);
     if (m.una) { const z = m.una + S().giorno + '-' + S().ora; if (iaUna[z] > 2) return dice('Aspetta una risposta'); iaUna[z] = (iaUna[z] || 0) + 1; }
     iaUguali = m.t === iaUltima ? iaUguali + 1 : 0; iaUltima = m.t; if (iaUguali > 6) return dice('Questa la lascia a te: ' + m.t.toLowerCase());
-    dice(m.t); iaVia = true; if (m.dove && S().dove !== m.dove) { const r = E.vai(m.dove); if (!r.ok) { iaVia = false; return dice(r.m); } } if (M.luogo !== S().dove) M.vai(S().dove); hud();
-    const agisci = () => { iaVia = false; if (!inGioco() || !iaOn() || S().fine || S().scene.length || fin.open || SALA.in_corso) return; const g = S().giorno, r = m.fa(); if (M.luogo !== S().dove) M.vai(S().dove); if (m.ora) M.aggiorna(true); if (r && r.m) avviso(r.m, r.ok); tutto(); scena(); };
-    if (m.ora) return setTimeout(agisci, 700); M.compito(m.cura && m.dove === 'blocco' ? { sala: 1 } : m.pid ? { pid: m.pid } : m.persona ? { persona: m.persona } : m.posto ? { posto: m.posto } : null, m.t, agisci);
+    const mio = turno; dice(m.t); iaVia = true; if (m.dove && S().dove !== m.dove) { const r = E.vai(m.dove); if (!r.ok) { iaVia = false; return dice(r.m); } } if (M.luogo !== S().dove) M.vai(S().dove); hud();
+    const agisci = () => { if (mio !== turno) return; iaVia = false; if (!inGioco() || !iaOn() || S().fine || S().scene.length || fin.open || SALA.in_corso) return; const g = S().giorno, r = m.fa(); if (M.luogo !== S().dove) M.vai(S().dove); if (m.ora) M.aggiorna(true); if (r && r.m) avviso(r.m, r.ok); tutto(); scena(); };
+    if (m.ora) return setTimeout(agisci, 700 / vel()); M.compito(m.cura && m.dove === 'blocco' ? { sala: 1 } : m.pid ? { pid: m.pid } : m.persona ? { persona: m.persona } : m.posto ? { posto: m.posto } : null, m.t, agisci);
   }
-  setInterval(battito, 1500);
+  (function ciclo() { setTimeout(() => { try { battito(); } finally { ciclo(); } }, 1500 / vel()); })();
 
   // ---------- tutorial ----------
   const gui = $('guida');
@@ -2739,12 +2881,21 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
     spiegami() { modo = !(modo); if (aperto && aperto.t === 'aiuto') { chiudi(); modo = true; } bandiera(); }, fineModo() { modo = false; bandiera(); },
     tutorial() { modo = false; bandiera(); if (M.luogo === 'campus') M.vai(S().dove); passo = 0; mostraPasso(); }, gAvanti() { const g = AIUTO.TUTORIAL[passo], a = azionePasso(g, E.miei()[0]); if (a) a.f(); if (++passo >= AIUTO.TUTORIAL.length) return fineTutorial(); mostraPasso(); }, gIndietro() { passo--; mostraPasso(); }, gSalta: fineTutorial,
     ai(d) { parlaAI(+d.id, $('msgAI').value.trim()); },
-    riprendi() { carica(leggi()); entra(); }, nuova() { apri({ t: 'conf' }); }, menu() { try { localStorage.removeItem(CH); } catch { } S().fine = null; aperto = null; passo = -1; if (fin.open) fin.close(); M.ferma(); $('gioco').hidden = true; $('inizio').hidden = false; $('riprendi').hidden = true; E.carica(null); rigaImp(); $('conTutorial').checked = !segnati.tutorial; scrollTo(0, 0); }, chiudi,
+    riprendi() { carica(leggi()); entra(); }, continua() { partite(); }, indietro() { lancio(); },
+    nuovoGioco() { guardia(() => { rigaImp(); mostra('inizio'); }); }, oltre() { poiSalva(); },
+    caricaSlot(d) { const v = leggiSlot(+d.n); if (v) guardia(() => { carica(leggiSlot(+d.n)); entra(); }); },
+    eliminaSlot(d) { const v = leggiSlot(+d.n); if (v) apri({ t: 'chiedi', h: `Eliminare lo slot ${d.n}?`, s: `${br(v.spec)}, ${punto1(v).toLowerCase()}`, op: [['eliminaSi', 'Sì, elimina', { n: d.n, cl: 'primo' }], ['chiudi', 'No, tienila']] }); },
+    eliminaSi(d) { try { localStorage.removeItem(KS(+d.n)); } catch { } chiudi(); viva() || [1, 2, 3].some(leggiSlot) ? partite() : lancio(); },
+    salva() { apri({ t: 'salva' }); }, salvaOra() { apri({ t: 'salva' }); }, salvaSlot(d) { const v = leggiSlot(+d.n); if (!v) return AZ.salvaSi(d); apri({ t: 'chiedi', h: `Sovrascrivere lo slot ${d.n}?`, s: `${br(v.spec)}, ${punto1(v).toLowerCase()}`, op: [['salvaSi', 'Sì, sovrascrivi', { n: d.n, cl: 'primo' }], ['salvaOra', 'No, scegli un altro slot']] }); },
+    salvaSi(d) { const ok = scriviSlot(+d.n); if (!ok) { apri({ t: 'salva' }); return avviso('Spazio del browser esaurito o bloccato: partita non salvata.', 0); } AUDIO.suona('salva'); if (!inGioco()) return poiSalva(); chiudi(); avviso(`Partita salvata nello slot ${d.n}.`, 1); },
+    avvioVai() { salva(); turno++; aperto = null; passo = -1; modo = false; bandiera(); if (fin.open) fin.close(); M.ferma(); E.carica(null); lancio(); },
+    aud() { pref.aud = pref.aud ? 0 : 1; suonoImp(); fattoImp(); }, vel(d) { pref.vel = d.k; fattoImp(); },
+    nuova() { apri({ t: 'conf' }); }, menu() { try { localStorage.removeItem(CH); } catch { } S().fine = null; aperto = null; passo = -1; if (fin.open) fin.close(); M.ferma(); turno++; E.carica(null); rigaImp(); $('conTutorial').checked = !segnati.tutorial; mostra('inizio'); }, chiudi,
     tab(d) { tab = d.k; if (tab === 'tel') { app = app || 'avvisi'; } tutto(); if (tab === 'tel' && app === 'avvisi') { S().tel.forEach(m => m.letto = true); hud(); salva(); } $('pannello').scrollTop = 0; },
     app(d) { app = d.k; if (app === 'avvisi') S().tel.forEach(m => m.letto = true); tutto(); }, gs(d) { giornoSala = +d.g; tutto(); },
     campus() { M.campus(); hud(); $('corpo').innerHTML && tutto(); }, rientra() { M.vai(S().dove); tutto(); },
     vai(d) { const pid = aperto && aperto.t === 'paz' ? aperto.id : null; if (vai(d.k)) { if (pid && E.paz(pid).dove === d.k) apri({ t: 'paz', id: pid }); else chiudi(); } else tutto(); },
-    ora() { E.passaOra(); if (M.luogo !== 'campus' && M.luogo !== S().dove) M.vai(S().dove); M.aggiorna(true); tutto(); scena(); },
+    ora() { AUDIO.suona('ora'); E.passaOra(); if (M.luogo !== 'campus' && M.luogo !== S().dove) M.vai(S().dove); M.aggiorna(true); tutto(); scena(); },
     scegli(d) { const v0 = E.vista(); if (v0) segna('scena:' + v0.tipo); const g = S().giorno; E.scegli(+d.i); if (M.luogo !== 'campus' && M.luogo !== S().dove) M.vai(S().dove); if (g !== S().giorno && M.luogo === 'campus') M.vai(S().dove); $('dentro').scrollTop = 0; tutto(); scena(); },
     paz(d) { apri({ t: 'paz', id: +d.id }); }, pers(d) { const a = E.ag(+d.id); apri({ t: 'pers', id: a.id }); }, slot(d) { apri({ t: 'slot', id: +d.id }); },
     visita(d) { presso(+d.id, 'Visita', id => E.visita(id)); }, stab(d) { presso(+d.id, 'Stabilizza', id => E.stabilizza(id)); }, studia(d) { inScheda(E.studia(+d.id), +d.id); }, dx(d) { inScheda(E.diagnosi(+d.id, d.n), +d.id); }, cons(d) { presso(+d.id, 'Parla con', id => E.consenso(id)); },
@@ -2763,9 +2914,9 @@ Solo JSON: {"risposta": string, "effetto": intero da -10 a 10, "sblocca": true s
     rispondi(d) { const ch = S().chiamate.find(x => x.id === +d.id); if (!ch || !reca(ch.dep)) return tutto(); M.compito({ posto: 'speciale' }, 'Consulenza'); const r = E.rispondi(+d.id); if (!r.ok) return avviso(r.m, 0); aperto = { t: 'scena' }; tutto(); scena(); },
     prendi(d) { piano(E.prendi(d.k, d.chi)); }, posa(d) { piano(E.posa(d.k, d.chi)); }, compra(d) { piano(E.compra(d.k)); },
   };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; e.preventDefault(); premi({ ...b.dataset }, b.getAttribute('aria-disabled') === 'true', b); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; e.preventDefault(); AUDIO.suona('tocco'); premi({ ...b.dataset }, b.getAttribute('aria-disabled') === 'true', b); });
   document.addEventListener('submit', e => { if (e.target.id === 'fAI') { e.preventDefault(); e.target.querySelector('button').click(); } });
-  window.__gioco = { E, SALA, battito, get pref() { return pref; }, sveglia() { fermoFino = 0; }, chiavi: () => [...document.querySelectorAll('#gioco [data-a],#finestra [data-a]')].filter(b => !LIBERI.includes(b.dataset.a) && !chiave(b.dataset)).map(b => b.outerHTML.slice(0, 120)), get M() { return M; } };
+  window.__gioco = { E, SALA, AUDIO, battito, get pref() { return pref; }, sveglia() { fermoFino = 0; }, chiavi: () => [...document.querySelectorAll('#gioco [data-a],#finestra [data-a]')].filter(b => !LIBERI.includes(b.dataset.a) && !chiave(b.dataset)).map(b => b.outerHTML.slice(0, 120)), get M() { return M; } };
   // una nuova versione della pagina ricarica: la partita riparte da dove era
   window.claude?.hot?.snapshot?.(() => S() && !$('gioco').hidden ? { s: S() } : null);
   const parti = d => { inizio(); $('conTutorial').checked = !segnati.tutorial; if (d && d.s && !d.s.fine) { carica(d.s); entra(); } };
